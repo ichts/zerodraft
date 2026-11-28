@@ -2,6 +2,22 @@
 
 Use the batch-specific window checks in `WRITEITDOWN_PLAN.md` for current acceptance. The checklist below records the historical Zero Draft baseline and is not a release gate; dated records follow it.
 
+## 2026-11-28: Real-window QA on main after D-130/D-131 (calm palette, vermilion red), cua-driver 0.28.2
+
+- `scripts/qa-window.sh .qa-run/out` (full run, no `WID_QA_LICENSE_ONLY`), on the Mac mini under `fmlock swift`, system
+  appearance dark: **QA PASS, 147 stages**. Measured silence: standard warn 5.782 s / wipe 8.434 s, strict 2.402 s /
+  5.583 s, relaxed 8.553 s / 12.695 s.
+- Inspected: fresh home (`3 free sessions left.`), typed room, standard warn (vermilion `3`, caption), wipe (`You
+  stopped.` group), exhausted-trial activation, licensed card, offline licensed room, refunded activation with its red
+  line. No clipping, overlap or misalignment.
+- Script fixes this run needed (item 43, 47, 48): the 3 trial sessions' Begin token is `Begin` (cua-driver reads the
+  title, not `Begin writing`); `scripts/cua-ready.sh` starts a stopped daemon instead of reporting a missing grant
+  (the grants date from 2026-10-20); cua-driver 0.28 lists only actionable rows, so the count prompt, the warn
+  numeral/caption and the exit confirmation are asserted on screen here and their placement stays with
+  `RoundThreeTests.warningInkSitsUnderTheWritingLine`, `exitHintSharesTheExitRowBaselineAndTypeStyle` and
+  `emptyCaretAndCountPromptShareTheInsertionColumnWithTheFirstGlyph`.
+- NOT EXERCISED: the light appearance (the window follows the system, which was dark), the signed DMG, a real purchase.
+
 ## 2026-10-29: The review's Mac defects (D-076); content snapshots only, real-window recording PENDING
 
 Batch record for D-076 (kept block axis, writing-line anchor from the first layout pass, licence card,

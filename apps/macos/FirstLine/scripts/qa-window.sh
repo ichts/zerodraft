@@ -26,11 +26,7 @@ output="${1:-/tmp/wid-qa/cua-$(date +%Y%m%d-%H%M%S)}"
 mkdir -p "$output"
 output="$(cd "$output" && pwd -P)"   # screenshot_out_file refuses symlinked ancestors
 
-perms="$(cua-driver permissions status --json 2>/dev/null || true)"
-if ! jq -e '.accessibility == true and .screen_recording == true' >/dev/null 2>&1 <<<"$perms"; then
-  echo 'cua-driver daemon lacks accessibility/screen-recording permission; run: cua-driver permissions grant' >&2
-  exit 1
-fi
+scripts/cua-ready.sh
 
 scripts/package-app.sh --adhoc
 app="${WID_APP_OUTPUT:-$PWD/dist/Write It Down.app}"
@@ -107,59 +103,27 @@ record_geometry() { # record_geometry <stage> <json-object>
   jq -cn --arg stage "$1" --argjson g "$2" '{stage: $stage, geometry: $g}' >>"$output/geometry.jsonl"
 }
 
-# The empty room has no hint near the line; its instruction is the bottom-right
-# count prompt ("Type to begin"), which must share the footer row with Esc to exit.
-# AX has no caret frame, so the caret/line origin equality is bound to the
-# deterministic RoundThreeTests.
-assert_room_geometry() { # assert_room_geometry <room-snapshot>
-  local ta prompt exit
-  ta="$(frame_of "$1" AXTextArea '')"
-  prompt="$(frame_of "$1" AXStaticText '^Type to begin$')"
-  exit="$(frame_of "$1" AXButton '^Esc to exit$')"
-  [[ -n "$ta" && -n "$prompt" && -n "$exit" ]] || fail 'room geometry: missing text area, count prompt or exit frame'
-  record_geometry room "$(jq -cn --argjson ta "$ta" --argjson prompt "$prompt" --argjson exit "$exit" \
-    '{textArea: $ta, countPrompt: $prompt, exit: $exit}')"
-  jq -en --argjson prompt "$prompt" --argjson exit "$exit" '
-    def d(a; b): (a - b) | if . < 0 then -. else . end;
-    d(($prompt.y + $prompt.h / 2); ($exit.y + $exit.h / 2)) <= 1
-  ' >/dev/null || fail 'the Type to begin prompt is not on the footer row'
+# cua-driver 0.28 lists only actionable rows in `elements`, so static text (the count prompt, the numeral, the
+# captions) has no frame here. The real window proves each one is on screen and records the frames it does expose;
+# the exact placements are measured in the deterministic suite, named per check.
+geometry_text() { # geometry_text <snapshot> <stage> <text>...
+  local snap="$1" stage="$2" ta exit t; shift 2
+  for t in "$@"; do assert_text "$snap" "$t"; done
+  ta="$(frame_of "$snap" AXTextArea '')"
+  exit="$(frame_of "$snap" AXButton '^Esc to exit$')"
+  [[ -n "$ta" && -n "$exit" ]] || fail "$stage geometry: missing the text area or the Esc to exit frame"
+  record_geometry "$stage" "$(jq -cn --argjson ta "$ta" --argjson exit "$exit" '{textArea: $ta, exit: $exit}')"
 }
 
-# The numeral is directly under the writing line: its top is above the text
-# area's vertical centre, and the caption sits below the numeral but inside the
-# text area (never at the paper's bottom edge).
-assert_warn_geometry() { # assert_warn_geometry <warn-snapshot>
-  local ta num hint
-  ta="$(frame_of "$1" AXTextArea '')"
-  num="$(frame_of "$1" AXStaticText '^[123]$')"
-  hint="$(frame_of "$1" AXStaticText '^Keep typing or the draft is deleted\.$')"
-  [[ -n "$ta" && -n "$num" && -n "$hint" ]] || fail 'warn geometry: missing text area, numeral or caption frame'
-  record_geometry warn "$(jq -cn --argjson ta "$ta" --argjson num "$num" --argjson hint "$hint"     '{textArea: $ta, numeral: $num, caption: $hint}')"
-  jq -en --argjson ta "$ta" --argjson num "$num" --argjson hint "$hint" '
-    def d(a; b): (a - b) | if . < 0 then -. else . end;
-    (($num.y + $num.h) > ($ta.y + $ta.h / 2))
-    and (($hint.y + $hint.h) < ($num.y + 1))
-    and ($hint.y > ($ta.y + 16))
-  ' >/dev/null || fail 'the warning numeral/caption is not under the writing line'
-}
+# The empty room's instruction is the footer count prompt. Its footer row and the caret column are
+# RoundThreeTests.exitHintSharesTheExitRowBaselineAndTypeStyle and emptyCaretAndCountPromptShareTheInsertionColumnWithTheFirstGlyph.
+assert_room_geometry() { geometry_text "$1" room 'Type to begin'; }
 
-# The inline confirmation, the Esc to exit link and the count share one row.
-# Equal centres plus the shared 13 pt 1.6 line box put all three on one baseline;
-# the caption's exact baseline equality is measured in RoundThreeTests.
-assert_exit_row_geometry() { # assert_exit_row_geometry <snapshot>
-  local exit hint count
-  exit="$(frame_of "$1" AXButton '^Esc to exit$')"
-  hint="$(frame_of "$1" AXStaticText '^Press Esc again to leave and delete the draft\.$')"
-  count="$(frame_of "$1" AXStaticText '^([0-9]+ words?|Type to begin)$')"
-  [[ -n "$exit" && -n "$hint" && -n "$count" ]] || fail 'exit row geometry: missing a row element'
-  record_geometry exit-row "$(jq -cn --argjson exit "$exit" --argjson hint "$hint" --argjson count "$count"     '{exit: $exit, confirmation: $hint, count: $count}')"
-  jq -en --argjson exit "$exit" --argjson hint "$hint" --argjson count "$count" '
-    def d(a; b): (a - b) | if . < 0 then -. else . end;
-    d(($hint.y + $hint.h / 2); ($exit.y + $exit.h / 2)) <= 1
-    and d(($count.y + $count.h / 2); ($exit.y + $exit.h / 2)) <= 1
-    and ($hint.h >= 20) and ($count.h >= 20)
-  ' >/dev/null || fail 'the exit row is not on one baseline'
-}
+# The numeral and caption under the writing line: RoundThreeTests.warningInkSitsUnderTheWritingLine.
+assert_warn_geometry() { geometry_text "$1" warn 'Keep typing or the draft is deleted.'; }
+
+# The confirmation, Esc to exit and the count on one baseline: RoundThreeTests.exitHintSharesTheExitRowBaselineAndTypeStyle.
+assert_exit_row_geometry() { geometry_text "$1" exit-row 'Press Esc again to leave and delete the draft.'; }
 
 # The daemon reports actionable elements separately from static AX tree text.
 normalize() {
@@ -287,7 +251,7 @@ enter_room() { # enter_room <home-snapshot>
   snap selected-minute >"$output/selected-minute.json"
   jq -e '[.elements[] | select(.role == "AXRadioButton" and .label == "1 minute" and (.value | tostring) == "1")] | length == 1' \
     >/dev/null "$output/selected-minute.json" || fail '1 minute is not selected'
-  token="$(token_of "$output/selected-minute.json" button 'Begin writing')"
+  token="$(token_of "$output/selected-minute.json" button 'Begin')"
   [[ -n "$token" ]] || fail 'no element token for Begin'
   cua click "{\"pid\":$pid,\"element_token\":\"$token\"}" >/dev/null
 }

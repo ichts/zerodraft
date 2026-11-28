@@ -113,9 +113,7 @@ hdiutil detach "$mnt" -quiet -force 2>/dev/null; mnt=''
 [[ "$failures" -eq 0 ]] || { log "STOP: $failures failure(s) before launch"; exit 1; }
 
 # 4. Real-window first launch and the 3 free sessions, through cua-driver.
-perms="$(cua-driver permissions status --json 2>/dev/null || true)"
-jq -e '.accessibility == true and .screen_recording == true' >/dev/null 2>&1 <<<"$perms" \
-  || { bad 'cua-driver daemon lacks accessibility/screen-recording permission (cua-driver permissions grant)'; exit 1; }
+bash "$(dirname "$0")/cua-ready.sh" || { bad 'cua-driver is not ready (scripts/cua-ready.sh)'; exit 1; }
 home="$work/home"; mkdir -p "$home"
 cua() { cua-driver call "$1" "$2"; }
 CFFIXED_USER_HOME="$home" "$app/Contents/MacOS/WriteItDown" >>"$out/app.log" 2>&1 & pid=$!

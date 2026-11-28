@@ -160,7 +160,7 @@ for used in 1 2 3; do
   snap "selected-minute-$used"
   jq -e '[.elements[] | select(.role == "AXRadioButton" and .label == "1 minute" and (.value | tostring) == "1")] | length == 1' "$snapf" >/dev/null \
     || { bad "session $used did not select 1 minute"; exit 1; }
-  tok="$(token button 'Begin writing')"; [[ -n "$tok" ]] || { bad "no Begin button (session $used)"; exit 1; }
+  tok="$(token button 'Begin')"; [[ -n "$tok" ]] || { bad "no Begin button (session $used)"; exit 1; }
   cua click "{\"pid\":$pid,\"element_token\":\"$tok\"}" >/dev/null
   wait_has "room-$used" 'Type to begin' || { bad "session $used room did not open"; exit 1; }
   sentence='I watched the rain cross the garden.'

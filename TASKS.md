@@ -133,5 +133,5 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
   - 45：windows 检查在 ichts-linux 上 1 分 32 秒跑绿。
   - 46：部署前用本地服务加线上 DMG 跑完整旅程：86 pass；旅程里首页按钮文案还是旧的 `Give it 60 seconds`，改为现行文案。`fm-site-deploy.sh` 上线 66 个文件，其中 13 个有变化，快照为 `writeitdown.app-20261128T234028.tgz`。上线后 `journey:live` 86 pass、0 fail，`release-check --download --live` 通过。
 
-- [ ] 47. cua-driver 权限误报：权限 10 月 20 日就已开好；守护进程没在跑时，状态返回 `daemon_running:false`，qa-window.sh 和 dmg-journey.sh 把它当成缺权限。新增 `scripts/cua-ready.sh`：守护进程没跑时经 LaunchServices 拉起再检查权限，两个脚本共用。反向验证：停掉守护进程后，它能自己拉起并通过。
-- [ ] 48. 跑完 Mac 真窗口测试 `scripts/qa-window.sh`（持 `fmlock swift` 锁；输出放在项目内，跑完删除），结果记入 MANUAL_QA.md。
+- [x] 47. cua-driver 权限误报：权限 10 月 20 日就已开好；守护进程没在跑时，状态返回 `daemon_running:false`，qa-window.sh 和 dmg-journey.sh 把它当成缺权限。新增 `scripts/cua-ready.sh`：守护进程没跑时经 LaunchServices 拉起再检查权限，两个脚本共用。反向验证：停掉守护进程后，它能自己拉起并通过。
+- [x] 48. 跑完 Mac 真窗口测试 `scripts/qa-window.sh`（持 `fmlock swift` 锁；输出放在项目内，跑完删除），结果记入 MANUAL_QA.md。

@@ -156,7 +156,7 @@ async function run(size, browser) {
       const fills = await page.evaluate(() => [getComputedStyle(document.querySelector('.home-nav a.nav-buy')).backgroundColor, getComputedStyle(document.querySelector('#landing a.btn-primary[href="#trial"]')).backgroundColor]);
       ok(fills[0] === fills[1] && fills[0] !== 'rgba(0, 0, 0, 0)', `the header Buy is not the door's solid ink pill (${fills.join(' vs ')})`);
       ok(await page.locator('#landing a.btn-primary[href="#trial"]').count() === 1, 'more than one 60-second door on the page');
-      ok((await landingDoor.innerText()).trim().toLowerCase() === 'give it 60 seconds', 'CTA missing');
+      ok((await landingDoor.innerText()).trim() === 'Start a free 60-second session', 'CTA missing');
       ok(await landingDoor.getAttribute('href') === '#trial', 'the door does not open the trial');
       const screen = await page.evaluate(() => {
         const pin = document.createElement('style');

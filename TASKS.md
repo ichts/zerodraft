@@ -126,6 +126,10 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 
 ### I. 自建 CI 与部署（哥转来 firstmate 的回复，2026-11-28）
 
-- [ ] 44. `writeitdown.yml` 改到自建检查机 `ichts-linux`（Mac mini 上的 Ubuntu arm64 虚拟机，同一时间只跑 1 个任务）：Playwright 在 CI 里用 arm64 Chromium（本地仍用 Chrome）；一台机器只开 1 个分片；加 push 到 main 的触发（本仓库直接推 main，不走 PR）。启用 workflow，确认跑绿。
-- [ ] 45. Windows 检查改到 `ichts-linux`：token 漂移、MSIX manifest、gofmt、交叉编译 `GOOS=windows`、vet。没有 Windows 检查机（船长规则 31），所以不在 Windows 上跑测试。启用并确认跑绿。
-- [ ] 46. 部署 writeitdown.app：按 `install.sh` 的文件清单打 bundle（`files/` + `SHA256SUMS`），用 `~/.local/bin/fm-site-deploy.sh writeitdown.app <bundle>` 上线。不碰 `download/` 里的 DMG 和 appcast。上线后在线核对。
+- [x] 44. `writeitdown.yml` 改到自建检查机 `ichts-linux`（Mac mini 上的 Ubuntu arm64 虚拟机，同一时间只跑 1 个任务）：Playwright 在 CI 里用 arm64 Chromium（本地仍用 Chrome）；一台机器只开 1 个分片；加 push 到 main 的触发（本仓库直接推 main，不走 PR）。启用 workflow，确认跑绿。
+- [x] 45. Windows 检查改到 `ichts-linux`：token 漂移、MSIX manifest、gofmt、交叉编译 `GOOS=windows`、vet。没有 Windows 检查机（船长规则 31），所以不在 Windows 上跑测试。启用并确认跑绿。
+- [x] 46. 部署 writeitdown.app：按 `install.sh` 的文件清单打 bundle（`files/` + `SHA256SUMS`），用 `~/.local/bin/fm-site-deploy.sh writeitdown.app <bundle>` 上线。不碰 `download/` 里的 DMG 和 appcast。上线后在线核对。
+  - 44：CI 默认的 headless shell 把字宽取整到整像素，3 条渲染测试因此失败；改用完整 Chromium（`channel: 'chromium'`）后跑绿：353 passed，列出 370 项，与各分片实际跑的总数一致。
+  - 45：windows 检查在 ichts-linux 上 1 分 32 秒跑绿。
+  - 46：部署前用本地服务加线上 DMG 跑完整旅程：86 pass；旅程里首页按钮文案还是旧的 `Give it 60 seconds`，改为现行文案。`fm-site-deploy.sh` 上线 66 个文件，其中 13 个有变化，快照为 `writeitdown.app-20261128T234028.tgz`。上线后 `journey:live` 86 pass、0 fail，`release-check --download --live` 通过。
+

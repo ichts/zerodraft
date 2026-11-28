@@ -37,8 +37,9 @@ go vet ./... && go test ./...       # session clock, forward-only contract, pape
 sh scripts/check_tokens.sh          # the drift gate (below; needs python3 and `pip install fonttools==4.68.0`)
 ```
 
-CI (`.github/workflows/windows.yml`) runs exactly this on GitHub's Windows runner, plus `gofmt`, `go mod tidy -diff`
-and `go mod verify`, and builds the QA flavour and the `-H=windowsgui` exe. It also runs when the Mac sources under
+CI (`.github/workflows/windows.yml`) runs exactly this on the self-hosted `ichts-linux` runner (Ubuntu arm64; the build and vet
+target windows/amd64, the unit tests run on the Linux host), plus `gofmt`, `go mod tidy -diff` and `go mod verify`, and
+cross-builds the QA flavour and the `-H=windowsgui` exe. It also runs when the Mac sources under
 `apps/macos/FirstLine/Sources/FirstLine` change.
 
 The release exe is `mygo build -platform windows/amd64` (icon, DPI manifest and version resources come from

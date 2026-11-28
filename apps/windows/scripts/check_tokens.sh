@@ -1,7 +1,7 @@
 #!/bin/sh
 # The SYNC.md drift gate. Fails when the Mac sources in this repository no longer generate exactly the committed
 # tokens/tokens_gen.go, or when a derived Allo or Resource Han Rounded face or the lockup differs from the Mac app's. Runs on any OS with python3 and gofmt
-# (CI runs it on the Windows runner). The generator itself exits non-zero when a Mac sentence it copies has changed.
+# (CI runs it on the ichts-linux runner). The generator itself exits non-zero when a Mac sentence it copies has changed.
 #   usage: scripts/check_tokens.sh [MAC_SOURCES_DIR]
 set -e
 cd "$(dirname "$0")/.."

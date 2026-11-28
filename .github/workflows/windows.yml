@@ -1,8 +1,9 @@
 name: windows
 
-# Builds and unit-tests apps/windows on GitHub's Windows runner and runs the token drift gate and the MSIX manifest gate
-# (Store identity, the submission version's non-zero first section, the Windows 11 floor on every flavour, plus its
-# known-broken controls).
+# Cross-builds and unit-tests apps/windows on the self-hosted `ichts-linux` runner (an Ubuntu arm64 VM on the Mac mini;
+# there is no Windows runner, and no automated test runs on real Windows), and runs the token drift gate and the MSIX
+# manifest gate (Store identity, the submission version's non-zero first section, the Windows 11 floor on every
+# flavour, plus its known-broken controls).
 # The real-hardware IME suite, screen capture and end-to-end scripts run on the Windows test PC, never here
 # (apps/windows/README.md).
 # The Mac sources the generator reads are in the path filter on purpose: a Mac token or sentence change must fail
@@ -27,7 +28,7 @@ on:
 
 jobs:
   windows:
-    runs-on: windows-latest
+    runs-on: ichts-linux
     defaults:
       run:
         shell: bash
@@ -52,12 +53,18 @@ jobs:
           test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
           go mod tidy -diff
           go mod verify
-      - name: Build (release flavour, QA flavour, the exe the MSIX wraps)
+      - name: Cross-build for Windows (release flavour, QA flavour, the exe the MSIX wraps)
+        env:
+          GOOS: windows
+          GOARCH: amd64
         run: |
           go build ./...
           go build -tags widqa -o "$RUNNER_TEMP/wid-qa.exe" ./cmd/wid
           go build -ldflags "-H=windowsgui" -o "$RUNNER_TEMP/wid.exe" ./cmd/wid
-      - name: Vet
+      - name: Vet (Windows target)
+        env:
+          GOOS: windows
+          GOARCH: amd64
         run: go vet ./...
-      - name: Unit tests
+      - name: Unit tests (on the Linux host)
         run: go test ./...

@@ -1,13 +1,17 @@
 name: writeitdown
 
 # The writeitdown acceptance suite runs in two shapes (writeitdown/playwright.config.mjs):
-#   - a pull request runs the default pair of projects (desktop and phone width, light theme, no motion preference), 3 shards;
+#   - a push to main and a pull request run the default pair of projects (desktop and phone width, light theme, no
+#     motion preference);
 #   - the nightly schedule and a manual run (`workflow_dispatch`) run the full matrix, `WID_MATRIX=full`: every spec in
-#     both themes at both widths with and without Reduce Motion, 8 shards. Run it by hand before a release.
-# It runs as parallel shards; the job named `test` at the bottom is the single required check.
+#     both themes at both widths with and without Reduce Motion. Run it by hand before a release.
+# Every job runs on the self-hosted `ichts-linux` runner (an Ubuntu arm64 VM on the Mac mini, one job at a time), so
+# the suite is one shard on Playwright's arm64 Chromium; the job named `test` at the bottom is the single required check.
 # It always reports: success when every shard passed or when the web suite was legitimately skipped
 # (a changes-detection job, not `on.paths`, so a required check never stays pending).
 on:
+  push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: '17 3 * * *'
@@ -20,7 +24,7 @@ concurrency:
 
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ichts-linux
     permissions:
       pull-requests: read
     outputs:
@@ -53,12 +57,12 @@ jobs:
   shard:
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ichts-linux
     name: shard ${{ matrix.shard }}/${{ strategy.job-total }}
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1, 2, 3]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
+        shard: [1]
     defaults:
       run:
         working-directory: writeitdown
@@ -70,10 +74,10 @@ jobs:
           cache: npm
           cache-dependency-path: writeitdown/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chrome
+      - run: npx playwright install --with-deps chromium
       - name: Playwright shard ${{ matrix.shard }}/${{ strategy.job-total }}
         env:
-          WID_MATRIX: ${{ github.event_name == 'pull_request' && 'default' || 'full' }}
+          WID_MATRIX: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && 'default' || 'full' }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
         run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=list,json
       - uses: actions/upload-artifact@v4
@@ -95,7 +99,7 @@ jobs:
   test:
     needs: [changes, shard]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ichts-linux
     steps:
       - name: Every upstream job succeeded, or the web suite was legitimately skipped
         env:
@@ -130,7 +134,7 @@ jobs:
         if: needs.changes.outputs.web == 'true'
         working-directory: writeitdown
         env:
-          WID_MATRIX: ${{ github.event_name == 'pull_request' && 'default' || 'full' }}
+          WID_MATRIX: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && 'default' || 'full' }}
         run: |
           npm ci
           count='[.. | objects | select(has("tests")) | .tests[]] | length'

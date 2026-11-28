@@ -54,7 +54,7 @@ This directory is the independent writeitdown.app deployment, not the root Zero 
 
 Every shipped page shares the approved Paper in light design through `tokens.css` and `site.css`. Do not ship `.dc.html` preview scaffolding, frameworks, or design-board runtime. The only analytics is the cookieless Cloudflare Web Analytics beacon, once before `</body>` on ordinary pages. `mac.html?session_id=...` suppresses it to avoid leaking a buyer credential.
 
-Validate with `node --test writeitdown/session.test.mjs` and `cd writeitdown && npm ci && npx playwright test` (installed Chrome required). The browser suite serves HTTP and runs the default pair (light theme at 1440x900 and 390x844, normal motion); `npm run test:full` covers both themes at both sizes, normal and reduced motion, with accelerated clocks. The room starts on first input, not entry. Kept text is visible only until exit/reload. Never store or submit writing. The public contact is contact@trefoilstudio.com; do not add other addresses without confirmation.
+Validate with `node --test writeitdown/session.test.mjs` and `cd writeitdown && npm ci && npx playwright test` (installed Chrome required locally; CI uses Playwright's Chromium on the self-hosted `ichts-linux` runner). The browser suite serves HTTP and runs the default pair (light theme at 1440x900 and 390x844, normal motion); `npm run test:full` covers both themes at both sizes, normal and reduced motion, with accelerated clocks. The room starts on first input, not entry. Kept text is visible only until exit/reload. Never store or submit writing. The public contact is contact@trefoilstudio.com; do not add other addresses without confirmation.
 
 ## Maintaining this file
 

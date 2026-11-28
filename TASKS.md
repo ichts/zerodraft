@@ -123,3 +123,9 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
   - 哥选 A（第 4 轮）。D-131 落三端（92ef548），Gemini 审查通过。
 - [x] 43. `apps/macos/FirstLine/scripts/qa-window.sh` 的断言文案跟上现行 app：`ESC - EXIT` → `Esc to exit`，激活页副标题、网页房间按钮（Thinker 提醒；真窗口 QA 仍等 cua-driver 授权，只能做语法检查）。
 
+
+### I. 自建 CI 与部署（哥转来 firstmate 的回复，2026-11-28）
+
+- [ ] 44. `writeitdown.yml` 改到自建检查机 `ichts-linux`（Mac mini 上的 Ubuntu arm64 虚拟机，同一时间只跑 1 个任务）：Playwright 在 CI 里用 arm64 Chromium（本地仍用 Chrome）；一台机器只开 1 个分片；加 push 到 main 的触发（本仓库直接推 main，不走 PR）。启用 workflow，确认跑绿。
+- [ ] 45. Windows 检查改到 `ichts-linux`：token 漂移、MSIX manifest、gofmt、交叉编译 `GOOS=windows`、vet。没有 Windows 检查机（船长规则 31），所以不在 Windows 上跑测试。启用并确认跑绿。
+- [ ] 46. 部署 writeitdown.app：按 `install.sh` 的文件清单打 bundle（`files/` + `SHA256SUMS`），用 `~/.local/bin/fm-site-deploy.sh writeitdown.app <bundle>` 上线。不碰 `download/` 里的 DMG 和 appcast。上线后在线核对。

@@ -27,8 +27,9 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL: `${origin}/writeitdown/`,
-    // The installed Chrome locally; Playwright's own Chromium on the arm64 CI runner, where Chrome is not built.
-    ...(process.env.CI ? {} : { channel: 'chrome' }),
+    // The installed Chrome locally. On the arm64 CI runner, where Chrome is not built, the full Chromium in new headless
+    // mode: the default headless shell rounds glyph advances to whole pixels, which the type and clock checks measure.
+    channel: process.env.CI ? 'chromium' : 'chrome',
     trace: 'retain-on-failure',
   },
   projects: process.env.WID_MATRIX === 'full' ? fullMatrix() : defaultProjects(),

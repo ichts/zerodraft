@@ -135,3 +135,8 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 
 - [x] 47. cua-driver 权限误报：权限 10 月 20 日就已开好；守护进程没在跑时，状态返回 `daemon_running:false`，qa-window.sh 和 dmg-journey.sh 把它当成缺权限。新增 `scripts/cua-ready.sh`：守护进程没跑时经 LaunchServices 拉起再检查权限，两个脚本共用。反向验证：停掉守护进程后，它能自己拉起并通过。
 - [x] 48. 跑完 Mac 真窗口测试 `scripts/qa-window.sh`（持 `fmlock swift` 锁；输出放在项目内，跑完删除），结果记入 MANUAL_QA.md。
+
+### J. 纸上书写专用字体（哥睡前提出，2026-11-29）
+
+- [ ] 49. 字体画板 `font-compare` 第 2 轮：界面、标题、计时、数字保持 Allo，只换纸上的草稿字体。第一组 6 套英文加中文组合，推荐 iA Writer Quattro + 霞鹜文楷；第二组 4 款中文搭档，推荐霞鹜文楷。配色用 D-130/D-131 的实际值。每款字体都确认真实加载，没有回退到系统字体，也没有裁切或重叠。等哥 Submit。
+- [ ] 50. 按哥的选择三端落地：网页 `fonts/` 子集和 `--write`、Mac 字体打包与 Typography、Windows `gen_fonts.py`；写新决策取代 D-125 的书写字体部分，同步 shared-type-baseline 和 TypographyParityTests。iA Writer 字体带保留字体名（Reserved Font Name），子集化算修改，发布的文件要改字体名。

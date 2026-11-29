@@ -151,3 +151,13 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 - [ ] 54. 清理服务器 `fonts/`：先备份，再删掉不在 `install.sh` 清单里的旧字体文件。
 - [ ] 56. Thinker 全站检查补漏：`og.png` 按现行视觉重做（Calm 底、暖白纸、品牌标、`Keep typing or` 用 Allo，`lose every word.` 用 Reenie Beanie 暖朱砂红，用网站自身样式渲染，不再含旧标题、Newsreader、IBM Plex Mono）；首页的 `<title>`、`og:title`、`twitter:title` 改为现行 H1；site.css 注释里的旧字体名同步更新。
 - [ ] 55. 提交、两条 CI 跑绿、Gemini 审查；用 `fm-site-deploy.sh` 部署网页；线上跑 `journey:live`（带新 sha）、`release-check --download --live`，并核对 appcast 的线上路由。
+
+### L. 1.2 发布验收评审提出的改进（下一版 1.2.1，未开始）
+
+六个视角评审给出 16 个 major，均不挡 1.2 发版，按重复次数排序：
+- 停止屏（草稿已删）按 Esc 仍提示「再按一次会删掉草稿」：文案不符合事实，也违反 D-118 / Q-42（无可失去时不二次确认）。rams、norman、kare、matas 都提到。
+- 授权码输入框：输入后文字失去内边距、贴在左上角；用的是系统蓝色焦点环。kare、matas、rams、spiekermann、vignelli 都提到。
+- 激活成功卡片：顶部有一条多余的横线；它是第二个「前门」，没有 W 标、多一行状态说明。rams、vignelli、kare 都提到。
+- 房间刚打开时纸还在长大、角落元素还在淡入，但光标已经可用（matas）。
+- 评审截图里早先的行没有淡出（vignelli），需要先核对是不是截图时机的问题。
+- 次要：停止屏「0 words」和「Draft deleted.」重复说同一件事；留存屏保留了 0:00 计时；留存稿在滚动边缘被从字中间切开；产品名在两个前门用了两种字体。

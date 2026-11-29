@@ -2,6 +2,20 @@
 
 Use the batch-specific window checks in `WRITEITDOWN_PLAN.md` for current acceptance. The checklist below records the historical Zero Draft baseline and is not a release gate; dated records follow it.
 
+## 2026-11-29: Recorded DMG acceptance of Write-It-Down-1.2.dmg (build 3): accepted
+
+- `scripts/vm-journey.sh dist/Write-It-Down-1.2.dmg` on the Mac mini's Tart guest (macOS 26.6.2, VirtualMac2,1,
+  1440x900), under `fmlock vm`, artifact SHA-256 `d8a528d7479a4d8018edd701c0191c67ab4032e05a0b679341ee8f42cabcc1de`:
+  assertions failed 0, recording 116.12 s with 311 frames and no dropped capture, analysis complete (41 findings, no
+  model), panel 6/6 lenses complete, `verdict: accepted`, `sign_off: accepted`.
+- Covered: DMG signature, staple and Gatekeeper; install by copy; the quarantined first launch answered with a real
+  click; the three free sessions (exit, silence wipe, the real one-minute deadline with the exact kept draft and
+  `Copy text`); activation against the loopback fixture; three licensed relaunches with no activation frame.
+- Rig: the first three runs failed before the app could be read, because macOS's 30-day "bypass the private window
+  picker" alert for the guest's capture binary covered the window. The captain approved it once in `wid-golden` on
+  2026-11-29 (valid until about 2026-12-29); a scripted renewal of the approval record did not hold and was removed.
+- The panel's findings (needs work on every lens) are listed in TASKS.md section L for 1.2.1; none blocks sign-off.
+
 ## 2026-11-28: Real-window QA on main after D-130/D-131 (calm palette, vermilion red), cua-driver 0.28.2
 
 - `scripts/qa-window.sh .qa-run/out` (full run, no `WID_QA_LICENSE_ONLY`), on the Mac mini under `fmlock swift`, system

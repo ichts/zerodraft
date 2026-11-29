@@ -389,7 +389,7 @@ function route() {
 }
 
 // Chinese is one GB2312 file and a draft draws it in exactly one face (D-109). Which face is decided at the draft's
-// first Chinese character and never revisited until the sheet is empty again: Resource Han Rounded if its bytes are
+// first Chinese character and never revisited until the sheet is empty again: the Chinese writing face if its bytes are
 // already resident, the platform face if they are not. That decision is what makes both promises true at once - the
 // character is on the sheet at once, and no character ever changes face afterwards no matter when the file lands.
 // `font-display:swap` in `fonts-cjk.css` is the second guard under the same promise: a path that painted Chinese
@@ -398,7 +398,7 @@ function route() {
 // Chrome cannot be trusted with `font-display:optional` here: it abandons an optional face for the whole document at
 // the first paint that happens without it, and it then keeps the platform face even when the file has been resident
 // for seconds before the first Chinese character (measured, and held in `qa/chinese-face.spec.mjs`).
-const CJK_FAMILY = 'Resource Han Rounded';
+const CJK_FAMILY = 'Write It Down Draft CJK';
 function adoptCjkFace(text) {
   if (cjkFace || !/[\u3400-\u9fff\uf900-\ufaff]/.test(text)) return;
   const face = [...document.fonts].find(candidate => candidate.family.includes(CJK_FAMILY));
@@ -434,7 +434,7 @@ function warmRoomFace() {
   askForRoomFace();
 }
 
-// The face is 1,173,524 B and it belongs to the room, not to the landing: a visitor who reads and leaves pays none
+// The face is 1,597,056 B and it belongs to the room, not to the landing: a visitor who reads and leaves pays none
 // of it. Intent on a trial link - pointer, touch or focus - starts the fetch while they read, so on a slow link the
 // file is already arriving when the door opens instead of starting then (D-109). It runs after the frame that
 // painted the intent and on an idle main thread, so it can never delay first paint, LCP or the door's grow.

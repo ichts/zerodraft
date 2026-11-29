@@ -330,7 +330,7 @@ func (r *Room) drawWriting(p *ui.Painter, box, pr ui.Rect, now time.Time, dark b
 		// every span carries its own rung's colour (shapeWriting); the default colour is the gone rung, invisible
 		p.TextLayout(r.layout, x0, oy, ui.RGBA(0, 0, 0, 0))
 		if !r.ed.Composing() && r.eng.Phase != session.Failure && (now.UnixMilli()/530)%2 == 0 {
-			m := ui.Font{Family: "Allo", Size: font.Size}.Metrics()
+			m := ui.Font{Family: fonts.Draft, Size: font.Size}.Metrics()
 			ch := m.Ascent + m.Descent
 			p.Fill(ui.Rect{X: x0 + cb.X, Y: oy + cb.Y + (pitch-ch)/2, W: 1.5, H: ch}, ink, 0)
 		}
@@ -360,16 +360,16 @@ func (r *Room) drawRefusalNote(p *ui.Painter, pr ui.Rect, now time.Time, quiet u
 }
 
 // leadingAbove is how far the Mac's bottom-aligned glyphs sit lower in a 1.6 line box than mygo's evenly split leading
-// puts them: half of the box's leading (D-077's lines and the kept draft are Allo in 1.6 boxes).
+// puts them: half of the box's leading (D-077's lines and the kept draft are the draft face in 1.6 boxes, D-132).
 func (r *Room) leadingAbove() float32 {
 	font := r.writingFont()
-	m := ui.Font{Family: "Allo", Size: font.Size}.Metrics()
+	m := ui.Font{Family: fonts.Draft, Size: font.Size}.Metrics()
 	return (font.Size*tokens.LineHeight - (m.Ascent + m.Descent)) / 2
 }
 
 // writingBaseline is the baseline's distance below the top of a writing line's box in mygo's layout.
 func (r *Room) writingBaseline(font ui.Font, pitch float32) float32 {
-	m := ui.Font{Family: "Allo", Size: font.Size}.Metrics()
+	m := ui.Font{Family: fonts.Draft, Size: font.Size}.Metrics()
 	return (pitch-(m.Ascent+m.Descent))/2 + m.Ascent
 }
 

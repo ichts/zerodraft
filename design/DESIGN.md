@@ -383,10 +383,11 @@ The chip makes the mark an object using two aligned alpha-only mask files, not t
 - On narrow phones the lockup steps to 16 px type (DESIGN 11.3) instead of letting the header push the theme
   button past the page gutter; the chip's widened notch is what keeps the split readable at 16.7 px.
 
-## 12. Faces on writeitdown.app, the Mac app and the Windows app (D-057, D-125)
+## 12. Faces on writeitdown.app, the Mac app and the Windows app (D-057, D-125, D-132)
 
-D-125 sets one product face on every surface: Allo. The Mac drew it first (D-120); writeitdown.app follows
-from D-125 and Windows follows in its own lane. Each surface keeps its own copy of the advance baseline
+The tool and the paper take different faces on every surface (D-132): Allo is every role the tool owns
+(D-125), and what the writer writes is the paper's own face, Write It Down Draft. The Mac is the reference
+and Windows follows in its own lane. Each surface keeps its own copy of the advance baseline
 (`writeitdown/qa/shared-type-baseline.json`, `apps/macos/FirstLine/design/type-baseline.json`) with the
 same numbers.
 
@@ -398,11 +399,11 @@ noticing that the two do not look alike.
 
 | Role | Face | Web spec | Mac spec |
 | --- | --- | --- | --- |
-| writing text | Allo (ROND 30, `wght` 300-700) | `--serif` at `--w-write` 410, 28/1.6 | Allo 410 |
-| headings and result titles | Allo | `--serif` at `--w-display` 540 | Allo 540 |
+| writing text | Write It Down Draft (iA Writer Quattro 2.000 Regular, renamed under the OFL) | `--write` at `--w-write` 400, 28/1.6 | the draft face, 400 |
+| headings and result titles | Allo (ROND 30, `wght` 300-700) | `--serif` at `--w-display` 540 | Allo 540 |
 | the warning numeral | Allo, upright, tabular digits | `--w-numeral` 360 | Allo 360 |
 | everything the tool says, the clock | Allo | `--sans` at 400 / 500 / 600, the clock with tabular digits | Allo 400 / 500 / 600 |
-| the same roles in Chinese | Resource Han Rounded | `--cjk`, second in the writing stack, one GB2312 file in `fonts-cjk.css` | bundled cascade on the writing font |
+| the writing in Chinese | Write It Down Draft CJK (LXGW WenKai 1.501, renamed under the OFL) | `--cjk`, second in the writing stack, one GB2312 file in `fonts-cjk.css` | bundled cascade on the writing font |
 | literal machine strings | Paper Mono (OFL-1.1, D-129) | `--mono` on `code` only (the license key on `mac.html`) | none: the app has no code surface |
 | the hand accent (exception) | Reenie Beanie | the landing's `lose every word.` and the `stop` heading word, nowhere else | never |
 

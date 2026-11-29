@@ -1,13 +1,14 @@
 /**
- * [INPUT]: BundledFonts (Allo, with Resource Han Rounded as the writing face's Chinese cascade).
- * [OUTPUT]: FirstLineTypography tokens: Allo for every Latin role at the web's weights (writing 410, numeral 360,
- *           display 540, UI 400/500/600, the clock tabular 600); TextSmoothing, the process-wide switch that draws
- *           the web's glyph weight (D-098).
+ * [INPUT]: BundledFonts (Allo for the tool; Write It Down Draft with its Chinese cascade for the writing, D-132).
+ * [OUTPUT]: FirstLineTypography tokens: Allo for every role the tool owns at the web's weights (numeral 360, display
+ *           540, UI 400/500/600, the clock tabular 600), the writing face for the draft; TextSmoothing, the
+ *           process-wide switch that draws the web's glyph weight (D-098).
  * [POS]: Native typography layer; matches writeitdown/tokens.css (`--face`, `--face-ui`, `--w-*`, `--t-*`).
  * [PROTOCOL]: Change this header, then check FirstLine/AGENTS.md.
  *
- * One face, as on the web (D-119, D-120): written text, the warning numeral, headings, buttons, labels and the
- * clock are all Allo; only the weight and size say which role a run plays. The system font is the fallback only
+ * Two faces, as on the web (D-125, D-132): the warning numeral, headings, buttons, labels and the clock are Allo,
+ * whose weight and size say which role a run plays; what the writer writes is the paper's own face, Write It Down
+ * Draft. The system font is the fallback only
  * if the bundled file cannot be registered. Accessors are computed because NSFont is not Sendable and fonts are
  * cached.
  */
@@ -44,7 +45,7 @@ enum FirstLineTypography {
         allo(size: size, weight: Weight.regular)
     }
 
-    /// The writing face (Allo 410 with the Chinese cascade once Chinese has asked for it).
+    /// The writing face (Write It Down Draft with its Chinese cascade once Chinese has asked for it, D-132).
     static func writingNSFont(size: CGFloat) -> NSFont? {
         BundledFonts.writing(size: size)
     }

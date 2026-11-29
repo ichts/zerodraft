@@ -1,23 +1,23 @@
 {
-  "note": "The shared type set's measured advances (D-125). One committed value per role, asserted by writeitdown/qa/typography.spec.mjs in the browser; the Mac keeps the same numbers in apps/macos/FirstLine/design/type-baseline.json for TypographyParityTests through CoreText. The Mac is the reference: its numbers are in points, and the web must agree within 0.05 %, which is far tighter than a face substitution moves an advance (1-9 %) and far looser than OS text-stack updates (measured agreement is 0.005 %).",
+  "note": "The shared type set's measured advances (D-125, D-132). One committed value per role, asserted by writeitdown/qa/typography.spec.mjs in the browser; the Mac keeps the same numbers in apps/macos/FirstLine/design/type-baseline.json for TypographyParityTests through CoreText. The Mac is the reference: its numbers are in points, and the web must agree within 0.05 %, which is far tighter than a face substitution moves an advance (1-9 %) and far looser than OS text-stack updates (measured agreement is 0.005 %).",
   "tolerance": 0.0005,
   "roles": [
     {
       "role": "writing-latin",
       "string": "promotion. i want time",
       "size": 28,
-      "face": "AlloVariable-Regular",
-      "cssFamily": "Allo",
-      "cssWeight": "410",
+      "face": "WriteItDownDraft-Regular",
+      "cssFamily": "Write It Down Draft",
+      "cssWeight": "400",
       "cssStyle": "normal",
-      "advancePt": 265.329
+      "advancePt": 340.203
     },
     {
       "role": "writing-cjk",
       "string": "我写中文草稿",
       "size": 28,
-      "face": "Resource-Han-Rounded-CN-Normal",
-      "cssFamily": "Resource Han Rounded",
+      "face": "WriteItDownDraftCJK-Regular",
+      "cssFamily": "Write It Down Draft CJK",
       "cssWeight": "400",
       "cssStyle": "normal",
       "advancePt": 168

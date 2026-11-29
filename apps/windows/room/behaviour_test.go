@@ -340,7 +340,7 @@ func TestEscapeWorksOnTheKeptSheetAndTheStoppedSheet(t *testing.T) {
 // Q-10: completed lines do not move when the current line grows; only a new line shifts them, by one pitch.
 func TestHistoryDoesNotMoveWhileTheCurrentLineGrows(t *testing.T) {
 	g := newRig(t, 1040, 620)
-	g.tt.Type("first line of the draft that is long enough to wrap around the measure of the sheet and onto a second line")
+	g.tt.Type("first line of the draft that is long enough to wrap around the measure of the sheet and on")
 	g.tt.Advance(400 * time.Millisecond) // the one-pitch shift has settled
 	y0 := g.r.oy
 	g.tt.Type(" a few")
@@ -350,7 +350,7 @@ func TestHistoryDoesNotMoveWhileTheCurrentLineGrows(t *testing.T) {
 	if g.r.oy != y0 {
 		t.Fatalf("history moved while typing on the same line: %.2f -> %.2f", y0, g.r.oy)
 	}
-	g.tt.Type(" and enough extra words to push the draft onto a third line of the measure so that it shifts")
+	g.tt.Type(" and enough extra words to push the draft onto a third line")
 	g.tt.Advance(400 * time.Millisecond)
 	pitch := float32(g.r.cfg.FontSize * 1.6)
 	if d := y0 - g.r.oy; math.Abs(float64(d-pitch)) > 0.6 {

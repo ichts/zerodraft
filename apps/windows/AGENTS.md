@@ -10,7 +10,7 @@ ime/: 前向只写的 `ui.TextInputClient`（Windows IMM32）；输入法行为�
 session/: 纯会话时钟与字数（`SessionEngine.swift` 的移植），截止与擦除按绝对时刻竞争，平局归擦除。
 licence/: licence service 的 Windows 客户端（token 验证、activate/validate/deactivate、checkout、试用、离线宽限、撤销）；token、订单号、状态与试用计数只存 Windows Credential Manager，绝不落文件；`fakeservice/` 只供无头单测。
 tokens/: 由 `scripts/gen_tokens.py` 从 `../macos` 源码生成的颜色、间距、常量与文案，禁止手改。
-fonts/: 字体（D-125）。三个静态 Allo（书写 410、标题 540、警告数字 360）与 Resource Han Rounded 的 TrueType 由 `scripts/gen_fonts.py` 从 Mac 包内的 woff2 派生（mygo 不读 woff2，且按 family 选字面），`scripts/check_tokens.sh` 逐字节复算校验（需要 fonttools 4.68.0 与 brotli）。纸是纯色（D-124），没有纹理包。
+fonts/: 字体（D-125、D-132）。两个静态 Allo（标题 540、警告数字 360）与书写字体 Write It Down Draft、其中文 Write It Down Draft CJK 的 TrueType 由 `scripts/gen_fonts.py` 从 Mac 包内的 woff2 派生（mygo 不读 woff2，且按 family 选字面），`scripts/check_tokens.sh` 逐字节复算校验（需要 fonttools 4.68.0 与 brotli）。纸是纯色（D-124），没有纹理包。
 cmd/qaserver、cmd/drv、cmd/imecheck: QA 与真机验收工具，不进发布包。
 packaging/: MSIX 清单、素材与签名/安装脚本；`STORE.md` 是 Store 身份表（已保留的 Name/Publisher/PFN/Store ID、提交版本与 Windows 11 下限）；`scripts/package-msix.sh store` 用该身份打未签名 MSIX，`scripts/check_manifest.sh` 断言 store 清单为该身份、版本首段不为 0、下限恰为 Windows 11，sideload 清单为测试身份且同一下限。
 version/: 应用版本的唯一来源 `version.txt`（Settings 的 About 与每个 MSIX 清单的版本都由它来；`mygo.json` 里的副本由 `go test ./version` 守同，三处不一致即失败）。

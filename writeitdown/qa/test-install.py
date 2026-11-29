@@ -22,8 +22,8 @@ files = {
     'logo/write-it-down-lockup.svg', 'logo/write-it-down-lockup-plate.svg', 'favicon.svg', 'favicon-16.png', 'favicon-32.png',
     'favicon-dark.svg', 'favicon-dark-16.png', 'favicon-dark-32.png', 'apple-touch-icon.png',
 }
-fonts = {'fonts.css', 'fonts-cjk.css', 'fonts/allo-latin.woff2', 'fonts/resource-han-rounded-gb2312.woff2',
-         'fonts/reenie-beanie.woff2', 'fonts/paper-mono.woff2', 'fonts/OFL-Allo.txt', 'fonts/OFL-ResourceHanRounded.txt',
+fonts = {'fonts.css', 'fonts-cjk.css', 'fonts/allo-latin.woff2', 'fonts/draft-latin.woff2', 'fonts/draft-cjk-gb2312.woff2',
+         'fonts/reenie-beanie.woff2', 'fonts/paper-mono.woff2', 'fonts/OFL-Allo.txt', 'fonts/OFL-iAWriter.txt', 'fonts/OFL-LXGWWenKai.txt',
          'fonts/OFL-ReenieBeanie.txt', 'fonts/OFL-PaperMono.txt'}
 files |= fonts
 files |= {'sound/SOURCES.md', *(f'sound/nib-key-{i}.wav' for i in range(1, 9)), *(f'sound/nib-warn-{i}.wav' for i in range(1, 4)), 'sound/nib-wipe-1.wav'}

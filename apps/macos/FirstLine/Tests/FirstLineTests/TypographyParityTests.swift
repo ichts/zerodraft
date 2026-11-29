@@ -4,9 +4,9 @@ import Foundation
 import Testing
 @testable import WriteItDown
 
-/// The Mac's type set (D-057, faces D-120): the measured advances in `design/type-baseline.json`, one committed
-/// value per role, so a face, size or tracking change fails here with a readable number. writeitdown.app went back to
-/// its earlier faces (D-121), so the web no longer reads this file.
+/// The Mac's type set (D-057, faces D-125 and D-132): the measured advances in `design/type-baseline.json`, one
+/// committed value per role, so a face, size or tracking change fails here with a readable number. The web holds the
+/// same numbers in `writeitdown/qa/shared-type-baseline.json`.
 @MainActor
 struct TypographyParityTests {
     private struct Role: Decodable {
@@ -39,8 +39,8 @@ struct TypographyParityTests {
         return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
     }
 
-    /// The writing stack the room and the kept sheet share: Allo over Resource Han Rounded, as the room has it once
-    /// Chinese has asked for the Chinese face.
+    /// The writing stack the room and the kept sheet share: Write It Down Draft over Write It Down Draft CJK, as the
+    /// room has it once Chinese has asked for the Chinese face.
     private func writingFont(size: CGFloat) throws -> NSFont {
         BundledFonts.ensureCJKRegistered()
         return try #require(FirstLineTypography.writingNSFont(size: size))
@@ -59,11 +59,12 @@ struct TypographyParityTests {
         ((view as? T).map { [$0] } ?? []) + view.subviews.flatMap { descendants($0, of: type) }
     }
 
-    /// One face for every role (D-119, D-120): Allo at the web's weights, Resource Han Rounded for Chinese, and no
-    /// system or mono face anywhere.
+    /// The tool's roles are Allo at the web's weights (D-125), the writing is the draft face over its Chinese face
+    /// (D-132), and no system or mono face appears anywhere.
     @Test func everyTypeRoleResolvesToTheSharedSet() throws {
+        let writing = try #require(FirstLineTypography.writingNSFont(size: 28))
+        #expect(writing.fontName == BundledFonts.draftPostScript, "the writing face is \(writing.fontName)")
         let roles: [(String, NSFont?, Double)] = [
-            ("writing", FirstLineTypography.writingNSFont(size: 28), 410),
             ("numeral", FirstLineTypography.numeralNSFont(size: 162), 360),
             ("heading", FirstLineTypography.writingMediumNSFont(size: 48), 540),
             ("ui", FirstLineTypography.uiNSFont, 400),
@@ -87,7 +88,7 @@ struct TypographyParityTests {
         #expect(try #require(BundledFonts.cjk(size: 28)).fontName == BundledFonts.cjkPostScript)
     }
 
-    /// Only Chinese asks for the 1.2 MB Chinese face; Latin writing, digits and punctuation never do (D-109).
+    /// Only Chinese asks for the 1.6 MB Chinese face; Latin writing, digits and punctuation never do (D-109).
     @Test func theChineseFaceWaitsForChinese() {
         #expect(!BundledFonts.asksForCJK("promotion. i want time 1:00"))
         #expect(BundledFonts.asksForCJK("我"))
@@ -100,11 +101,11 @@ struct TypographyParityTests {
         let resources = packageRoot.appendingPathComponent("Sources/FirstLine/Resources")
         let names = try FileManager.default.contentsOfDirectory(atPath: resources.path)
         #expect(Set(names.filter { [".ttf", ".otf", ".woff", ".woff2"].contains(where: $0.hasSuffix) })
-            == [BundledFonts.latinFile, BundledFonts.cjkFile])
-        #expect(Set(names.filter { $0.hasPrefix("OFL-") }) == ["OFL-Allo.txt", "OFL-ResourceHanRounded.txt"])
+            == [BundledFonts.latinFile, BundledFonts.draftFile, BundledFonts.cjkFile])
+        #expect(Set(names.filter { $0.hasPrefix("OFL-") }) == ["OFL-Allo.txt", "OFL-iAWriter.txt", "OFL-LXGWWenKai.txt"])
     }
 
-    @Test func chineseCascadesToResourceHanRounded() throws {
+    @Test func chineseCascadesToTheChineseDraftFace() throws {
         let font = try writingFont(size: 28)
         let cascade = CTFontCopyAttribute(font, kCTFontCascadeListAttribute) as? [CTFontDescriptor] ?? []
         let names = cascade.map { CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String }

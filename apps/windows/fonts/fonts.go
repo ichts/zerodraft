@@ -1,5 +1,6 @@
-// Package fonts embeds the shared writing faces (D-125): Allo at the Mac's weight for each role, and Resource Han
-// Rounded for the same roles in Chinese, all derived from the Mac app's own files (scripts/gen_fonts.py).
+// Package fonts embeds the shared faces, all derived from the Mac app's own files (scripts/gen_fonts.py): Allo at the
+// Mac's weight for the headings and the numeral (D-125), and the paper's own writing face, Write It Down Draft with
+// Write It Down Draft CJK for its Chinese (D-132).
 package fonts
 
 import (
@@ -11,11 +12,14 @@ import (
 //go:embed *.ttf
 var files embed.FS
 
-// Stack is the writing font list: Allo at 410 first, Resource Han Rounded for the characters Allo lacks.
-const Stack = "Allo, Resource Han Rounded"
+// Draft is the Latin writing face; its metrics build the writing line box.
+const Draft = "Write It Down Draft"
 
-// DisplayStack is the heading list: Allo at 540 (kept heading, stopped headline, rules).
-const DisplayStack = "Allo Display, Resource Han Rounded"
+// Stack is the writing font list: the draft face first, its Chinese face for the characters it lacks.
+const Stack = Draft + ", Write It Down Draft CJK"
+
+// DisplayStack is the heading face: Allo at 540 (kept heading, stopped headline, rules).
+const DisplayStack = "Allo Display"
 
 // Numeral is the warning numeral's face: Allo at 360, upright.
 const Numeral = "Allo Numeral"
@@ -23,10 +27,10 @@ const Numeral = "Allo Numeral"
 // Register adds every shipped face, one family per role because mygo picks a face by family.
 func Register() error {
 	for file, family := range map[string]string{
-		"Allo-Text.ttf":          "Allo",
-		"Allo-Display.ttf":       "Allo Display",
-		"Allo-Numeral.ttf":       Numeral,
-		"ResourceHanRounded.ttf": "Resource Han Rounded",
+		"Allo-Display.ttf": DisplayStack,
+		"Allo-Numeral.ttf": Numeral,
+		"Draft.ttf":        Draft,
+		"DraftCJK.ttf":     "Write It Down Draft CJK",
 	} {
 		data, err := files.ReadFile(file)
 		if err != nil {

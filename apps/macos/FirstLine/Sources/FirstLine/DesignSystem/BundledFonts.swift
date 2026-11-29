@@ -1,17 +1,20 @@
 /**
  * [INPUT]: BundledResources bundle fonts (the web's own woff2 files, byte for byte) + OFL licences.
- * [OUTPUT]: BundledFonts - process registration of Allo (eager) and Resource Han Rounded (on the first Chinese
- *           character), Allo at any `wght` with optional tabular figures, and the writing face with its CJK cascade.
+ * [OUTPUT]: BundledFonts - process registration of Allo and Write It Down Draft (eager) and Write It Down Draft CJK
+ *           (on the first Chinese character), Allo at any `wght` with optional tabular figures, and the writing face
+ *           with its CJK cascade.
  * [POS]: The one font boundary of the app; FirstLineTypography and the editor resolve every face through it.
  * [PROTOCOL]: 变更时更新此头部，然后检查 FirstLine/AGENTS.md
  *
- * The faces are the ones writeitdown.app serves (D-119, D-120, SIL Open Font License, see Resources/OFL-*.txt):
- *   - Allo (allo-latin.woff2, Latin subset, ROND pinned at 30, opsz 9-32, wght 300-700): every Latin role.
- *   - Resource Han Rounded (resource-han-rounded-gb2312.woff2, GB2312 subset): Chinese, as the writing face's
+ * The faces are the ones writeitdown.app serves (D-125, D-132, SIL Open Font License, see Resources/OFL-*.txt):
+ *   - Allo (allo-latin.woff2, Latin subset, ROND pinned at 30, opsz 9-32, wght 300-700): every role the tool owns.
+ *   - Write It Down Draft (draft-latin.woff2, iA Writer Quattro at its Regular, Latin subset): what the writer writes.
+ *   - Write It Down Draft CJK (draft-cjk-gb2312.woff2, LXGW WenKai, GB2312 subset): Chinese, as the writing face's
  *     cascade. Nothing registers it before Chinese input appears, as on the web: a committed Chinese character or
  *     marked text that already shows one. Registering is local and synchronous (~60-80 ms once per launch), so
  *     the first Chinese character is already drawn in it and no drawn character ever changes face (D-109).
- * Weight is set through the `wght` axis only; the optical size follows the point size, as Chromium applies it.
+ * Allo's weight is set through the `wght` axis only and its optical size follows the point size, as Chromium applies
+ * it; the two draft faces are static Regulars.
  */
 
 import AppKit
@@ -22,18 +25,19 @@ import os
 enum BundledFonts {
     /// PostScript names (name table, nameID 6) of the registered default instances.
     static let alloPostScript = "AlloVariable-Regular"
-    static let cjkPostScript = "Resource-Han-Rounded-CN-Normal"
+    static let draftPostScript = "WriteItDownDraft-Regular"
+    static let cjkPostScript = "WriteItDownDraftCJK-Regular"
 
     /// The files shipped under Resources/, the same bytes as writeitdown/fonts/.
     static let latinFile = "allo-latin.woff2"
-    static let cjkFile = "resource-han-rounded-gb2312.woff2"
+    static let draftFile = "draft-latin.woff2"
+    static let cjkFile = "draft-cjk-gb2312.woff2"
 
     /// The web's weights (writeitdown/tokens.css `--w-*` and the room's own rules).
     enum Weight {
         static let regular: CGFloat = 400
         static let medium: CGFloat = 500
         static let semibold: CGFloat = 600
-        static let writing: CGFloat = 410
         static let numeral: CGFloat = 360
         static let display: CGFloat = 540
     }
@@ -55,16 +59,17 @@ enum BundledFonts {
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error)
     }
 
-    /// Registers Allo into the process exactly once. Idempotent and thread-safe.
+    /// Registers Allo and the Latin draft face into the process exactly once. Idempotent and thread-safe.
     static func ensureRegistered() {
         latinLock.withLock { done in
             guard !done else { return }
             register(latinFile)
+            register(draftFile)
             done = true
         }
     }
 
-    /// Registers Resource Han Rounded exactly once; a caller that arrives mid-registration waits for it.
+    /// Registers the Chinese draft face exactly once; a caller that arrives mid-registration waits for it.
     static func ensureCJKRegistered() {
         cjkLock.withLock { done in
             guard !done else { return }
@@ -97,16 +102,22 @@ enum BundledFonts {
         return font
     }
 
-    /// Resource Han Rounded at `size`, registering it first.
+    /// The Chinese draft face at `size`, registering it first.
     static func cjk(size: CGFloat) -> NSFont? {
         ensureCJKRegistered()
         return NSFont(name: cjkPostScript, size: size)
     }
 
-    /// The writing face: Allo at `weight`, cascading to Resource Han Rounded once Chinese has asked for it. The room
-    /// and the kept sheet both take this, so a Chinese glyph keeps one face and one pitch on both.
-    static func writing(size: CGFloat, weight: CGFloat = Weight.writing) -> NSFont? {
-        guard let base = allo(size: size, weight: weight) else { return nil }
+    /// The Latin draft face alone at `size`: the metrics the room's line box is built from.
+    static func draft(size: CGFloat) -> NSFont? {
+        ensureRegistered()
+        return NSFont(name: draftPostScript, size: size)
+    }
+
+    /// The writing face: Write It Down Draft, cascading to Write It Down Draft CJK once Chinese has asked for it. The
+    /// room and the kept sheet both take this, so a Chinese glyph keeps one face and one pitch on both.
+    static func writing(size: CGFloat) -> NSFont? {
+        guard let base = draft(size: size) else { return nil }
         guard isCJKRegistered, let cjk = NSFont(name: cjkPostScript, size: size) else { return base }
         let descriptor = base.fontDescriptor.addingAttributes([.cascadeList: [cjk.fontDescriptor]])
         return NSFont(descriptor: descriptor, size: size) ?? base

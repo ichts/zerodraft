@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 // `font-display:optional` satisfies neither the product nor the browser: Chrome abandons an optional face for the
 // whole document at the first paint without it, and keeps the platform face even when the file has been resident for
 // seconds before the first Chinese character (measured here, and the reason the room decides instead). So the room
-// fixes the face at a draft's first Chinese character - Resource Han Rounded if those bytes are already resident, the platform face
+// fixes the face at a draft's first Chinese character - the Chinese writing face if those bytes are already resident, the platform face
 // if they are not - and never revisits it until the sheet is empty again. The tests below drive that decision from
 // either side, and from the draft after the one that had to accept the platform face.
 //
@@ -21,7 +21,7 @@ import { test, expect } from '@playwright/test';
 // the fallback and repainted it, block painted nothing at all. A held request makes the window as wide as the test
 // needs instead of racing a real network; a font request blocks the load event, so the page is opened to
 // DOMContentLoaded, which is already after room.js has routed and asked for the face.
-const FACE = '**/fonts/resource-han-rounded*.woff2';
+const FACE = '**/fonts/draft-cjk*.woff2';
 
 const holdFace = async page => {
   const held = [];
@@ -63,7 +63,7 @@ test('one draft keeps one Chinese face from its first character to its last', as
   await expect(page.locator('#editor')).toHaveValue('我');
   await page.waitForTimeout(250);
   const first = await platformFonts(page, '#editor-ink span');
-  expect(first.filter(family => /^Resource Han Rounded/.test(family)), `the held draft drew in Resource Han Rounded: ${first}`)
+  expect(first.filter(family => /^Write It Down Draft CJK/.test(family)), `the held draft drew in the Chinese writing face: ${first}`)
     .toHaveLength(0);
   // The file lands now, which is the window the slices repainted in, and a second character arrives while it is
   // resident. Neither may pull this draft onto the webfont.
@@ -76,11 +76,11 @@ test('one draft keeps one Chinese face from its first character to its last', as
     .toMatch(/^(typing|rest)$/);
   const both = await platformFonts(page, '#editor-ink span');
   expect(both, `the draft changed face when the file landed: ${first} then ${both}`).toEqual(first);
-  expect(both.filter(family => /^Resource Han Rounded/.test(family)), `one draft drew in two faces: ${both}`).toHaveLength(0);
+  expect(both.filter(family => /^Write It Down Draft CJK/.test(family)), `one draft drew in two faces: ${both}`).toHaveLength(0);
   // The room's own record of the decision, read after the rendered evidence.
   expect(await page.locator('#room').getAttribute('data-cjk-face'), 'the draft did not freeze to the face it had')
     .toBe('platform');
-  expect(await writingStack(page), 'a frozen draft names the webfont it did not draw in').not.toMatch(/Resource Han Rounded/);
+  expect(await writingStack(page), 'a frozen draft names the webfont it did not draw in').not.toMatch(/Write It Down Draft CJK/);
 });
 
 test('composition text is drawn in the draft\'s own face and stays in it when committed', async ({ page }) => {
@@ -91,7 +91,7 @@ test('composition text is drawn in the draft\'s own face and stays in it when co
   await page.goto('./');
   await page.locator('#landing .cta a[href="#trial"]').hover();
   await page.waitForFunction(() => [...document.fonts]
-    .some(face => face.family.includes('Resource Han Rounded') && face.status === 'loaded'), null, { timeout: 60_000 });
+    .some(face => face.family.includes('Write It Down Draft CJK') && face.status === 'loaded'), null, { timeout: 60_000 });
   await page.locator('#landing .cta a[href="#trial"]').click();
   await expect(page.locator('#room')).toBeVisible();
   await page.waitForFunction(() => document.activeElement?.id === 'editor');
@@ -107,7 +107,7 @@ test('composition text is drawn in the draft\'s own face and stays in it when co
         draft.letterSpacing][index]);
   });
   expect(own, 'the composing run carries a face or a size of its own').toEqual([true, true, true, true, true]);
-  const chinese = fonts => fonts.filter(family => /^Resource Han Rounded/.test(family));
+  const chinese = fonts => fonts.filter(family => /^Write It Down Draft CJK/.test(family));
   const composingFonts = await platformFonts(page, '#editor-ink .composing');
   expect(chinese(composingFonts), `the composing run drew in ${composingFonts}`).toHaveLength(1);
   await session.send('Input.insertText', { text: '我' });
@@ -128,7 +128,7 @@ test('the room asks for the face when its door opens, before any character needs
   await expect(page.locator('#room')).toBeVisible();
   await expect.poll(() => held.length).toBe(1);
   const faces = await page.evaluate(() => [...document.fonts]
-    .filter(face => face.family.includes('Resource Han Rounded'))
+    .filter(face => face.family.includes('Write It Down Draft CJK'))
     .map(face => ({ status: face.status, range: face.unicodeRange })));
   expect(faces).toHaveLength(1);
   expect(['loading', 'loaded']).toContain(faces[0].status);
@@ -174,7 +174,7 @@ test('a character typed while the face is in flight is painted at once, and keep
   expect(painted, 'the typed character stays invisible while the face is in flight').not.toBe(empty);
   // The room froze this page load to the platform face, which is the only face it will draw Chinese in from here.
   expect(await page.locator('#room').getAttribute('data-cjk-face')).toBe('platform');
-  expect(await writingStack(page), 'the frozen draft still names the webfont').not.toMatch(/Resource Han Rounded/);
+  expect(await writingStack(page), 'the frozen draft still names the webfont').not.toMatch(/Write It Down Draft CJK/);
   // The face now lands. A character already on the sheet must not change face. The window is kept short because the
   // room starts its silence warning five seconds after the last key, and that wash would read as a repaint.
   release();
@@ -190,14 +190,14 @@ test('a character typed while the face is in flight is painted at once, and keep
   expect(new Set([painted, drawn, ...later]).size, 'the character changed face after it was drawn').toBe(1);
 });
 
-test('a room that finds the face resident draws Chinese in Resource Han Rounded and keeps it', async ({ page }) => {
+test('a room that finds the face resident draws Chinese in the Chinese writing face and keeps it', async ({ page }) => {
   test.setTimeout(90_000);
   // The intended path: intent on a trial link prefetches the file while the visitor reads, so the face is resident
   // before the first Chinese character and the room freezes to it.
   await page.goto('./');
   await page.locator('#landing .cta a[href="#trial"]').hover();
   await page.waitForFunction(() => [...document.fonts]
-    .some(face => face.family.includes('Resource Han Rounded') && face.status === 'loaded'), null, { timeout: 60_000 });
+    .some(face => face.family.includes('Write It Down Draft CJK') && face.status === 'loaded'), null, { timeout: 60_000 });
   await page.locator('#landing .cta a[href="#trial"]').click();
   // The door opens on the click's own hash change, one task later; the room focuses the editor itself.
   await expect(page.locator('#room')).toBeVisible();
@@ -205,7 +205,7 @@ test('a room that finds the face resident draws Chinese in Resource Han Rounded 
   await page.keyboard.insertText('我写中文');
   await expect(page.locator('#editor')).toHaveValue('我写中文');
   expect(await page.locator('#room').getAttribute('data-cjk-face')).toBe('webfont');
-  expect(await writingStack(page)).toMatch(/Resource Han Rounded/);
+  expect(await writingStack(page)).toMatch(/Write It Down Draft CJK/);
   // The paint agrees with the stack: Chrome records the platform font with the frame.
   const client = await page.context().newCDPSession(page);
   await client.send('DOM.enable');
@@ -214,7 +214,7 @@ test('a room that finds the face resident draws Chinese in Resource Han Rounded 
   const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#editor-ink span' });
   const { fonts } = await client.send('CSS.getPlatformFontsForNode', { nodeId });
   const platform = fonts.map(font => font.familyName);
-  expect(platform.filter(family => /^Resource Han Rounded/.test(family)).length, `Chinese draw in Resource Han Rounded, got ${platform}`).toBe(1);
+  expect(platform.filter(family => /^Write It Down Draft CJK/.test(family)).length, `Chinese draw in the Chinese writing face, got ${platform}`).toBe(1);
 });
 
 test('the draft after a wipe draws the face that has landed by then', async ({ page }) => {
@@ -228,7 +228,7 @@ test('the draft after a wipe draws the face that has landed by then', async ({ p
   expect(await page.locator('#room').getAttribute('data-cjk-face')).toBe('platform');
   release();
   await page.waitForFunction(() => [...document.fonts]
-    .some(face => face.family.includes('Resource Han Rounded') && face.status === 'loaded'), null, { timeout: 60_000 });
+    .some(face => face.family.includes('Write It Down Draft CJK') && face.status === 'loaded'), null, { timeout: 60_000 });
   // Now the silence deadline has to take that draft, which is what makes the next sheet empty.
   await page.waitForFunction(() => document.getElementById('room').dataset.phase === 'wipe', null, { timeout: 20_000 });
   expect(await page.locator('#room').getAttribute('data-cjk-face')).toBeNull();
@@ -237,7 +237,7 @@ test('the draft after a wipe draws the face that has landed by then', async ({ p
   await page.waitForTimeout(300);
   // Arriving early is only worth its bytes if a later draft uses what arrived.
   expect(await page.locator('#room').getAttribute('data-cjk-face')).toBe('webfont');
-  expect(await writingStack(page)).toMatch(/Resource Han Rounded/);
+  expect(await writingStack(page)).toMatch(/Write It Down Draft CJK/);
 });
 
 test('a visitor who never touches the trial fetches no Chinese, and intent starts it early at low priority', async ({ page }) => {
@@ -246,7 +246,7 @@ test('a visitor who never touches the trial fetches no Chinese, and intent start
   await client.send('Network.enable');
   const requests = [];
   client.on('Network.requestWillBeSent', event => {
-    if (/fonts\/resource-han-rounded[\w.-]*\.woff2/.test(event.request.url)) requests.push(event.request.initialPriority);
+    if (/fonts\/draft-cjk[\w.-]*\.woff2/.test(event.request.url)) requests.push(event.request.initialPriority);
   });
   // The face is not requested on arrival: the landing draws no Chinese, and 1.2 MB is not a page weight to pay for
   // a bounce.

@@ -2883,3 +2883,25 @@ first-screen position, the ink, the underline and the absence of a pill all stay
   7.34:1 on the wall, 5.73:1 at the deepest wash.
 - Tests: the D-130 paper, contrast and token tests with this red.
 - Supersedes: D-130's red (`#9a5255` / `#d08a8c`); D-130's papers, ink, wash and history stand.
+
+## D-132: the paper takes its own writing face
+
+- Date: 2026-11-29. Captain: "I still don't like the font the writing comes out in... the font on the paper
+  should be different", pointing at iA Writer and other writing apps. On the Artideck board `font-compare`
+  (round 2, eleven pairs) the captain chose A, iA Writer Quattro with LXGW WenKai.
+- Decision: what the writer writes - the room's draft and its history, the kept draft, the landing demo's draft
+  and the moment cards' written lines - is set in the Write It Down Draft face on all three surfaces: iA Writer
+  Quattro 2.000 at its Regular (wght 400, SPCG 0) for Latin, LXGW WenKai Regular 1.501 (GB2312, one file) for
+  Chinese. Everything the tool says stays Allo at D-125's weights: headings and result titles, the controls, the
+  clock, the count, the warning numeral, every caption. The draft keeps its size (28) and its one pitch (1.6).
+- Licence: both faces are SIL OFL 1.1, free to ship in the site and the apps. Both carry Reserved Font Names
+  ('iA Writer'; '霞鹜', 'LXGW') and the shipped files are modified (subset, Quattro pinned), so they carry their
+  own names, 'Write It Down Draft' and 'Write It Down Draft CJK', with the upstream copyright, designer and
+  licence records kept and the OFL texts beside the files (`writeitdown/fonts/build-fonts.py`).
+- Resource Han Rounded leaves every surface: no string the tool shows is Chinese, so the Chinese writing face is
+  the only Chinese face. D-109's freeze is unchanged and now keys on Write It Down Draft CJK.
+- Tests: `qa/typography.spec.mjs` (the census allows the draft face on writing roles only),
+  `qa/chinese-face.spec.mjs`, `qa/shared-type-baseline.json` and `design/type-baseline.json` (the writing role's
+  advances), `TypographyParityTests`, the Windows `fonts_test.go`.
+- Supersedes: D-125's writing role (Allo 410 for what the writer writes) and its Chinese face (Resource Han
+  Rounded). D-125's tool roles and weights stand.

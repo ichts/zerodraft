@@ -2,9 +2,10 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { fontsSettled, openPage, sweepTimeout } from './page-sweep.mjs';
 
-// The shared type set (D-125). The Mac app and writeitdown.app draw text with the same faces: Allo for
-// every product role (what the writer writes, every heading, everything the tool says), Resource Han
-// Rounded for the same roles in Chinese, and Paper Mono for literal machine strings (a license key). Reenie Beanie is the one declared exception: the landing's hand accent, marketing
+// The shared type set (D-125, D-132). The Mac app and writeitdown.app draw text with the same faces: Allo for
+// every role the tool owns (every heading, everything the tool says), Write It Down Draft for what the writer
+// writes (the paper's own face) with Write It Down Draft CJK for its Chinese, and Paper Mono for literal machine
+// strings (a license key). Reenie Beanie is the one declared exception: the landing's hand accent, marketing
 // only, never in the room and never on the Mac (D-057).
 //
 // A role that leaves this set fails here rather than on a captain's screen. The Mac half of the same
@@ -13,7 +14,8 @@ import { fontsSettled, openPage, sweepTimeout } from './page-sweep.mjs';
 // fails the other surface's test with a readable number.
 const SHARED = {
   product: /^"?Allo"?$/,
-  chinese: /^"Resource Han Rounded"$/,
+  writing: /^"Write It Down Draft"$/,
+  chinese: /^"Write It Down Draft CJK"$/,
   machine: /^"Paper Mono"$/,
   accent: /^"Reenie Beanie"$/,
 };
@@ -41,6 +43,8 @@ const census = () => {
       // A literal machine string keeps its monospace inside the element that declares it: the hash's
       // two unbroken halves and the install command's argument are spans inside their `code` block.
       inCode: element.closest('code, pre, kbd, samp') !== null,
+      // What the writer writes: the room's draft and ink layer, the kept draft, the demo's lines and the first moment card.
+      onPaper: element.closest('#editor, .editor-ink, .kept-text, .prev-line, .script, .mo:not(.m3) .t') !== null,
       id: element.id,
       classes: element.className && typeof element.className === 'string' ? element.className : '',
       family: style.fontFamily,
@@ -70,15 +74,18 @@ test('every text role on every shipped page stays in the shared type set', async
     const stray = rows.filter(row => {
       const face = faceOf(row);
       if (face === 'accent') return !/\bhand\b/.test(row.classes);
-      return !['product', 'chinese', 'machine'].includes(face);
+      if (row.onPaper) return face !== 'writing';
+      return !['product', 'machine'].includes(face);
     });
     expect(stray.map(row => `${path} ${row.tag}.${row.classes}: ${row.family}`), `${path}: a text role left the shared set`).toEqual([]);
     const machine = rows.filter(row => faceOf(row) === 'machine');
     expect(machine.every(row => row.tag === 'code' || row.inCode), `${path}: monospace is reserved for code, found ${machine.map(r => `${r.tag}${r.inCode ? ' (in code)' : ''}`).join(',')}`).toBe(true);
   }
   // The census is only a guard if it actually sees the shared faces on the pages that carry them.
-  // The product face and the hand accent are on every census; no shipped page sets a literal code string today (D-128).
-  expect([...found.keys()].sort(), 'the shared faces are present and named').toEqual(['accent', 'product']);
+  // The product face, the writing face (the landing's first moment card) and the hand accent are on every census; no
+  // shipped page sets a literal code string today (D-128).
+  expect([...found.keys()].sort(), 'the shared faces are present and named').toEqual(['accent', 'product', 'writing']);
+  expect(found.get('writing').every(row => row.startsWith('index.html ')), 'the writing face stays on the paper').toBe(true);
   expect(found.get('accent').length, 'the hand accent exists on the landing only').toBeLessThanOrEqual(3);
   expect(found.get('accent').every(row => row.startsWith('index.html ')), 'the hand accent stays on the landing').toBe(true);
 });
@@ -101,22 +108,22 @@ test('the site serves its own faces and never asks another host for one', async 
   }
   expect(foreign, 'no page fetches a face from another origin').toEqual([]);
 
-  // With both font hosts refused, the writing face must still be the bundled Allo rather than a local fallback.
+  // With both font hosts refused, the writing face must still be the bundled Write It Down Draft, not a local fallback.
   await page.route(fontHosts, route => route.abort());
   await openPage(page, 'index.html');
   const resolved = await page.evaluate(async () => {
-    await document.fonts.load('410 28px Allo');
+    await document.fonts.load('400 28px "Write It Down Draft"');
     await document.fonts.ready;
     const probe = document.createElement('span');
     probe.id = 'type-probe';
-    probe.style.cssText = 'position:fixed;left:20px;top:20px;font:410 28px/44.8px Allo,Georgia,serif';
+    probe.style.cssText = 'position:fixed;left:20px;top:20px;font:400 28px/44.8px "Write It Down Draft",Georgia,serif';
     probe.textContent = 'promotion. i want time';
     document.body.append(probe);
     // Chrome records a node's platform font with the paint, so read the probe after two frames.
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return { ready: document.fonts.check('410 28px Allo'), faces: [...document.fonts].filter(f => f.family.replace(/"/g, '') === 'Allo').map(f => f.status) };
+    return { ready: document.fonts.check('400 28px "Write It Down Draft"'), faces: [...document.fonts].filter(f => f.family.replace(/"/g, '') === 'Write It Down Draft').map(f => f.status) };
   });
-  expect(resolved.ready, 'Allo is available with the font hosts refused').toBe(true);
+  expect(resolved.ready, 'the writing face is available with the font hosts refused').toBe(true);
   expect(resolved.faces, 'the browser has the faces the site ships, not a local substitute').toContain('loaded');
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');
@@ -124,22 +131,22 @@ test('the site serves its own faces and never asks another host for one', async 
   const { root } = await cdp.send('DOM.getDocument');
   const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#type-probe' });
   const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
-  expect(fonts.map(font => font.familyName), 'the writing face is the bundled Allo').toEqual(['Allo Variable']);
+  expect(fonts.map(font => font.familyName), 'the writing face is the bundled Write It Down Draft').toEqual(['Write It Down Draft']);
 });
 
-test('chinese in the room draws in Resource Han Rounded', async ({ page }) => {
+test('chinese in the room draws in the Chinese writing face', async ({ page }) => {
   await page.goto('index.html#trial');
-  // D-109: the room fixes its Chinese face at a draft's first Chinese character - Resource Han Rounded if the file is
+  // D-109: the room fixes its Chinese face at a draft's first Chinese character - the Chinese writing face if the file is
   // already resident, the platform face if it is not - and never revisits it until the sheet is empty again. This measures the face the room draws
   // with on the normal path, where a trial link the visitor touched has prefetched the file, so it waits for the face
   // itself rather than for `document.fonts.check()`, which reports true while the file is still only loading.
   await page.waitForFunction(() => [...document.fonts]
-    .some(face => face.family.includes('Resource Han Rounded') && face.status === 'loaded'), null, { timeout: 30_000 });
+    .some(face => face.family.includes('Write It Down Draft CJK') && face.status === 'loaded'), null, { timeout: 30_000 });
   await page.click('#editor');
   const text = '我写中文草稿';
   await page.keyboard.insertText(text);
   const loaded = await page.evaluate(async text => {
-    await document.fonts.load('400 28px "Resource Han Rounded"', text);
+    await document.fonts.load('400 28px "Write It Down Draft CJK"', text);
     await document.fonts.ready;
     const editor = getComputedStyle(document.querySelector('#editor'));
     const probe = document.createElement('span');
@@ -148,13 +155,13 @@ test('chinese in the room draws in Resource Han Rounded', async ({ page }) => {
       + `font:${editor.fontWeight} ${editor.fontSize}/${editor.lineHeight} ${editor.fontFamily}`;
     probe.textContent = text;
     document.body.append(probe);
-    // Same paint dependency as the Allo probe above.
+    // Same paint dependency as the writing-face probe above.
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return { stack: editor.fontFamily, ready: document.fonts.check('400 28px "Resource Han Rounded"', text) };
+    return { stack: editor.fontFamily, ready: document.fonts.check('400 28px "Write It Down Draft CJK"', text) };
   }, text);
   expect(loaded.ready, 'the shipped Chinese face covers the draft').toBe(true);
-  expect(loaded.stack, 'the writing stack names Allo first and the Chinese face second')
-    .toMatch(/^Allo, "Resource Han Rounded",/);
+  expect(loaded.stack, 'the writing stack names the writing face first and its Chinese face second')
+    .toMatch(/^"Write It Down Draft", "Write It Down Draft CJK",/);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');
   await cdp.send('CSS.enable');
@@ -162,7 +169,7 @@ test('chinese in the room draws in Resource Han Rounded', async ({ page }) => {
   const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#cjk-probe' });
   const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
   const platform = fonts.map(font => font.familyName);
-  expect(platform.filter(family => /^Resource Han Rounded/.test(family)).length, `Chinese draw in Resource Han Rounded, got ${platform}`).toBe(1);
+  expect(platform.filter(family => /^Write It Down Draft CJK/.test(family)).length, `Chinese draw in the Chinese writing face, got ${platform}`).toBe(1);
   expect(platform.some(family => /PingFang|Songti|SimSun/.test(family)), 'no system CJK face takes over').toBe(false);
 });
 

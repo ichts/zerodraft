@@ -7,7 +7,7 @@ const CAPTURE_DIR = process.env.WID_CAPTURE_DIR;
 
 // The text roles each card carries, in document order. A new text element must be added here on purpose.
 const ROLES = {
-  writing: ['small', 't'],
+  writing: ['small', 't', 'nowrap'],
   warning: ['small', 'n'],
   deleted: ['small', 't', 'r'],
 };

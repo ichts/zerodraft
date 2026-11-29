@@ -572,29 +572,29 @@ struct EditorFocusTests {
         let wordFont = try #require(storage.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)
         let commaFont = try #require(storage.attribute(.font, at: 5, effectiveRange: nil) as? NSFont)
         let periodFont = try #require(storage.attribute(.font, at: 12, effectiveRange: nil) as? NSFont)
-        #expect(wordFont.fontName.hasPrefix(BundledFonts.alloPostScript))
+        #expect(wordFont.fontName == BundledFonts.draftPostScript)
         #expect(commaFont == wordFont && periodFont == wordFont)
     }
 
-    /// The first Chinese character registers Resource Han Rounded and the writing face cascades to it, so the
-    /// character is drawn in the bundled face from its first frame (D-109, D-120).
+    /// The first Chinese character registers the Chinese draft face and the writing face cascades to it, so the
+    /// character is drawn in the bundled face from its first frame (D-109, D-132).
     @Test
-    func firstChineseCharacterBringsResourceHanRounded() throws {
+    func firstChineseCharacterBringsTheChineseDraftFace() throws {
         let textView = AppendOnlyTextView(frame: NSRect(x: 0, y: 0, width: 600, height: 400))
         textView.configureSessionTypography()
         textView.insertText("我们 write.", replacementRange: NSRange(location: NSNotFound, length: 0))
         #expect(BundledFonts.isCJKRegistered)
 
-        // The typing face is Allo cascading to Resource Han Rounded; the storage holds the face each run is drawn in.
+        // The typing face is the draft face cascading to its Chinese face; the storage holds the face each run is drawn in.
         let typing = try #require(textView.typingAttributes[.font] as? NSFont)
-        #expect(typing.fontName.hasPrefix(BundledFonts.alloPostScript))
+        #expect(typing.fontName == BundledFonts.draftPostScript)
         let cascade = try #require(typing.fontDescriptor.object(forKey: .cascadeList) as? [NSFontDescriptor])
         #expect(cascade.first?.postscriptName == BundledFonts.cjkPostScript)
         let storage = try #require(textView.textStorage)
         let chinese = try #require(storage.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)
         let latin = try #require(storage.attribute(.font, at: 3, effectiveRange: nil) as? NSFont)
         #expect(chinese.fontName == BundledFonts.cjkPostScript)
-        #expect(latin.fontName.hasPrefix(BundledFonts.alloPostScript))
+        #expect(latin.fontName == BundledFonts.draftPostScript)
     }
 
     @Test

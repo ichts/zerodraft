@@ -17,7 +17,7 @@ ime/             the one risky layer: the forward-only ui.TextInputClient (IMM32
 session/         the pure session clock and word count (port of SessionEngine.swift)
 licence/         the client of services/license: token verifier, activate/validate/deactivate, checkout, trial, vault
 tokens/          GENERATED from the Mac sources by scripts/gen_tokens.py; never edit
-fonts/           Allo at the Mac's weight per role (writing 410, display 540, numeral 360) and Resource Han Rounded, TrueType faces
+fonts/           Allo at the Mac's weight per role (display 540, numeral 360) and the Write It Down Draft writing faces, TrueType
                  derived from the Mac app's own woff2 files (scripts/gen_fonts.py, D-125)
 cmd/qaserver     QA only: runs the real services/license behind a loopback fake Stripe + a control port
 cmd/drv          Windows desktop driver (SendInput, TSF IME switching, DPI switching, window captures)
@@ -73,11 +73,11 @@ generated from the Mac sources at their real paths:
 
 ```
 python3 scripts/gen_tokens.py | gofmt > tokens/tokens_gen.go     # regenerate, from apps/windows
-python3 scripts/gen_fonts.py                                     # the derived Allo and Resource Han Rounded faces (fonttools 4.68.0, brotli)
+python3 scripts/gen_fonts.py                                     # the derived Allo and draft faces (fonttools 4.68.0, brotli)
 sh scripts/check_tokens.sh                                       # fails when stale, or when a font or the lockup differs from the Mac's
 ```
 
-The lockup SVG (`app/lockup.svg`) is byte-compared with the Mac's, and the three Allo faces and Resource Han Rounded are
+The lockup SVG (`app/lockup.svg`) is byte-compared with the Mac's, and the two Allo faces and the two draft faces are
 re-derived from the Mac's files and compared byte for byte (mygo picks a face by family, so each role is its own static
 instance at the Mac's weight; SYNC.md row 22). Every Mac sentence is searched for verbatim before it is emitted, so a changed Mac sentence fails the generator instead
 of drifting. When the gate fails: regenerate, run `go test ./...`, then update the parity row in `SYNC.md` in the same

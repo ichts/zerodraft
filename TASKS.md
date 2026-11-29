@@ -145,12 +145,13 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 
 ### K. 发 Mac 1.2、开卖标注、清理旧字体（哥：「都搞」，2026-11-29）
 
-- [ ] 51. Mac 1.2（build 3）：升 `Info.plist` 版本号；跑 `swift test` 和 `test-release-config.py`；`release-dmg.sh` 完成签名、公证、staple，产出 `Write-It-Down-1.2.dmg` 和更新包；`publish-appcast.sh` 签出 appcast，生成从 1.1 到 1.2 的 delta。
-- [ ] 52. 发布验收：按 README「Shipped Mac journey」，用 `vm-journey.sh` 在 Tart 虚拟机里跑真 DMG，持 `fmlock vm` 锁，要求 exit 0；结果记入 MANUAL_QA。
-- [ ] 53. 上传：先备份线上 appcast 和 updates/，再上传 DMG、sha256、ZIP、delta 和 appcast；1.1 的 DMG 保留在原处。网页切到 1.2（下载页、mac.html、测试、文档），JSON-LD 从 `PreOrder` 改为 `InStock`（D-133：授权服务实测为 Stripe live）；用真 DMG 跑本地 journey。
-- [ ] 54. 清理服务器 `fonts/`：先备份，再删掉不在 `install.sh` 清单里的旧字体文件。
-- [ ] 56. Thinker 全站检查补漏：`og.png` 按现行视觉重做（Calm 底、暖白纸、品牌标、`Keep typing or` 用 Allo，`lose every word.` 用 Reenie Beanie 暖朱砂红，用网站自身样式渲染，不再含旧标题、Newsreader、IBM Plex Mono）；首页的 `<title>`、`og:title`、`twitter:title` 改为现行 H1；site.css 注释里的旧字体名同步更新。
-- [ ] 55. 提交、两条 CI 跑绿、Gemini 审查；用 `fm-site-deploy.sh` 部署网页；线上跑 `journey:live`（带新 sha）、`release-check --download --live`，并核对 appcast 的线上路由。
+- [x] 51. Mac 1.2（build 3）：升 `Info.plist` 版本号；跑 `swift test` 和 `test-release-config.py`；`release-dmg.sh` 完成签名、公证、staple，产出 `Write-It-Down-1.2.dmg` 和更新包；`publish-appcast.sh` 签出 appcast，生成从 1.1 到 1.2 的 delta。
+- [x] 52. 发布验收：按 README「Shipped Mac journey」，用 `vm-journey.sh` 在 Tart 虚拟机里跑真 DMG，持 `fmlock vm` 锁，要求 exit 0；结果记入 MANUAL_QA。
+- [x] 53. 上传：先备份线上 appcast 和 updates/，再上传 DMG、sha256、ZIP、delta 和 appcast；1.1 的 DMG 保留在原处。网页切到 1.2（下载页、mac.html、测试、文档），JSON-LD 从 `PreOrder` 改为 `InStock`（D-133：授权服务实测为 Stripe live）；用真 DMG 跑本地 journey。
+- [x] 54. 清理服务器 `fonts/`：先备份，再删掉不在 `install.sh` 清单里的旧字体文件。
+- [x] 56. Thinker 全站检查补漏：`og.png` 按现行视觉重做（Calm 底、暖白纸、品牌标、`Keep typing or` 用 Allo，`lose every word.` 用 Reenie Beanie 暖朱砂红，用网站自身样式渲染，不再含旧标题、Newsreader、IBM Plex Mono）；首页的 `<title>`、`og:title`、`twitter:title` 改为现行 H1；site.css 注释里的旧字体名同步更新。
+- [x] 55. 提交、两条 CI 跑绿、Gemini 审查；用 `fm-site-deploy.sh` 部署网页；线上跑 `journey:live`（带新 sha）、`release-check --download --live`，并核对 appcast 的线上路由。
+  - Gemini 审查通过；fm-site-deploy 上线 68 个文件（快照 writeitdown.app-20261129T201034.tgz）；journey:live 86 pass、0 fail，DMG 为预期的 1.2 构建（4,108,352 字节）；release-check --download --live 通过；线上 appcast 为 1.2（build 3），附 1.1 到 1.2 的 delta，返回 200。
 
 ### L. 1.2 发布验收评审提出的改进（下一版 1.2.1，未开始）
 

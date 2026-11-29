@@ -140,4 +140,5 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 
 - [x] 49. 字体画板 `font-compare` 第 2 轮：界面、标题、计时、数字保持 Allo，只换纸上的草稿字体。第一组 11 套英文加中文组合（含 Courier Prime、Lora、Charis SIL、EB Garamond 四套非 iA 方案），推荐 iA Writer Quattro + 霞鹜文楷；第二组 4 款中文搭档，推荐霞鹜文楷。配色用 D-130/D-131 的实际值。每款字体都确认真实加载，没有回退到系统字体，也没有裁切或重叠。等哥 Submit。
   - 哥在第 2 轮选 A：iA Writer Quattro + 霞鹜文楷（中文组按推荐）。
-- [ ] 50. 按哥的选择三端落地：网页 `fonts/` 子集和 `--write`、Mac 字体打包与 Typography、Windows `gen_fonts.py`；写新决策取代 D-125 的书写字体部分，同步 shared-type-baseline 和 TypographyParityTests。全部 SIL OFL 1.1 免费商用；iA Writer、Lora、Charis SIL、霞鹜文楷带保留字体名，子集化算修改，发布的子集文件要改字体名。
+- [x] 50. 按哥的选择三端落地：网页 `fonts/` 子集和 `--write`、Mac 字体打包与 Typography、Windows `gen_fonts.py`；写新决策取代 D-125 的书写字体部分，同步 shared-type-baseline 和 TypographyParityTests。全部 SIL OFL 1.1 免费商用；iA Writer、Lora、Charis SIL、霞鹜文楷带保留字体名，子集化算修改，发布的子集文件要改字体名。
+  - D-132 落三端（ae7c9fe），Gemini 审查通过，两条 CI 都绿；fm-site-deploy 上线 68 个文件（快照 writeitdown.app-20261129T112120.tgz），journey:live 86 pass、0 fail，release-check --download --live 通过。服务器上旧的资源圆体文件还在，没有页面再引用它（部署脚本不删文件）。

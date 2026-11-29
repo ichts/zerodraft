@@ -2905,3 +2905,18 @@ first-screen position, the ink, the underline and the absence of a pill all stay
   advances), `TypographyParityTests`, the Windows `fonts_test.go`.
 - Supersedes: D-125's writing role (Allo 410 for what the writer writes) and its Chinese face (Resource Han
   Rounded). D-125's tool roles and weights stand.
+
+## D-133: the offer reads InStock, and the Mac download moves to 1.2
+
+- Date: 2026-11-29. Captain: "都搞" on the three follow-ups after D-132: ship the Mac app with the new faces and
+  colours, mark the offer as on sale, and clear the retired font files off the host.
+- Decision: the landing's `SoftwareApplication` offer declares `https://schema.org/InStock`. The licence service
+  takes LIVE Stripe payments today (a checkout request on 2026-11-29 returned a `cs_live_` session), so a
+  `PreOrder` claim was no longer true. The download page and `mac.html` move to 1.2, the build that carries D-124
+  to D-132 on the Mac.
+- What stays: `journey/waivers.json` keeps the pending installed-DMG TEST acceptance, and `release-check
+  --live-sales` still refuses a LIVE-sales claim until a maintainer has run a real order through an installed
+  DMG. InStock states that the product can be bought; it does not record that acceptance.
+- Tests: `qa/mac.spec.mjs` (the offer and the 1.2 download), `journey/journey.mjs` (the JSON-LD block and the
+  DMG it fetches), `npm run release-check -- --download --live`.
+- Supersedes: the `PreOrder while buying is closed` clause of the landing contract in `writeitdown/AGENTS.md`.

@@ -8,7 +8,7 @@
     "release-check": "node release-check.mjs",
     "cache-headers": "sh qa/cache-headers.sh",
     "journey": "node journey/journey.mjs",
-    "journey:live": "node journey/journey.mjs --base https://writeitdown.app --expect-sha b5796ac123419f69ec758c3d671e3d90fcd119ae8e932136adee0484616818a6"
+    "journey:live": "node journey/journey.mjs --base https://writeitdown.app --expect-sha d8a528d7479a4d8018edd701c0191c67ab4032e05a0b679341ee8f42cabcc1de"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0"

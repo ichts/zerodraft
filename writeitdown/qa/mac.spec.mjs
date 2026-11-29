@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { sweepTimeout } from './page-sweep.mjs';
 
 const shipped = ['index.html', 'download/index.html', 'buy.html', 'mac.html', 'support.html', 'privacy.html', 'terms.html', 'impressum.html', 'what-is-write-it-down.html', 'write-it-down-mac-vs-web.html', 'write-it-down-free-trial.html', 'write-it-down-price.html', 'delete-a-draft.html', 'is-my-writing-saved.html'];
-const dmgURL = 'https://writeitdown.app/download/Write-It-Down-1.1.dmg';
+const dmgURL = 'https://writeitdown.app/download/Write-It-Down-1.2.dmg';
 const dmgFile = new URL(dmgURL).pathname.split('/').pop();
 const plistPath = '../apps/macos/FirstLine/Sources/FirstLine/Info.plist';
 const appPrice = readFileSync(plistPath, 'utf8').match(/<key>WIDDisplayPrice<\/key>\s*<string>([^<]*)</)[1];
@@ -63,7 +63,7 @@ test('every shipped link resolves and every fragment exists', async ({ page, req
   // Host artifacts the repository does not hold, so this static server cannot answer them: the
   // archived 1.0 disk image is placed on the host under download/releases/ and never enters the
   // deploy bundle (README, "The 1.0 archive"). Its address and its place on the page are
-  // asserted by "the download page offers 1.1 as current and 1.0 as the archived previous version".
+  // asserted by "the download page offers 1.2 as current and 1.0 as the archived previous version".
   const hostArtifacts = new Set([new URL('download/releases/Write-It-Down-1.0.dmg', base).pathname]);
   for (const file of shipped) {
     await page.goto(file);
@@ -674,7 +674,7 @@ test('landing sections: heading tree, Mac facts, FAQ matches its schema, the doo
   // question tree and the accordion's first item - and reads the schema only for the Mac facts below.
   const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
   const app = graph.find(node => node['@type'] === 'SoftwareApplication');
-  expect(app.offers).toEqual({ '@type': 'Offer', price: '4.99', priceCurrency: 'USD', availability: 'https://schema.org/PreOrder' });
+  expect(app.offers).toEqual({ '@type': 'Offer', price: '4.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock' });
   expect(app.operatingSystem).toBe('macOS 14 or later');
   expect(app.downloadUrl).toBe('https://writeitdown.app/download/');
   const schemaProperties = value => value && typeof value === 'object'
@@ -727,16 +727,16 @@ test('download page states the trial, the DMG, requirements and the signer, and 
 // One version is current and the older one stays reachable: the download link and the release note
 // name the same current version, the archive note links the previous one under
 // releases/, and the archive note is a quiet line under the requirements, never a second download.
-test('the download page offers 1.1 as current and 1.0 as the archived previous version', async ({ page }, info) => {
+test('the download page offers 1.2 as current and 1.0 as the archived previous version', async ({ page }, info) => {
   test.slow();
   await page.goto('download/');
   await page.evaluate(() => document.fonts.ready);
   const projectWidth = page.viewportSize().width;
-  expect(dmgFile, 'the current download is 1.1').toBe('Write-It-Down-1.1.dmg');
+  expect(dmgFile, 'the current download is 1.2').toBe('Write-It-Down-1.2.dmg');
   const current = page.locator('[data-launch="dmg"]');
   await expect(current).toHaveCount(1);
   await expect(current).toHaveAttribute('href', dmgURL);
-  await expect(page.locator('#release-notes')).toHaveAttribute('data-release-note', '1.1');
+  await expect(page.locator('#release-notes')).toHaveAttribute('data-release-note', '1.2');
   // The page's whole DMG link set: the current download and one archived version, nothing else.
   const dmgLinks = page.locator('main a[href$=".dmg"]');
   await expect(dmgLinks).toHaveCount(2);

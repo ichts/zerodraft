@@ -22,7 +22,7 @@ const scenarios = arg('scenarios', null)?.split(',');
 if (scenarios && scenarios.some(name => !['full-session', 'silence-wipe', 'buy-page', 'mac-purchase'].includes(name))) {
   console.error('--scenarios accepts full-session,silence-wipe,buy-page,mac-purchase'); process.exit(2);
 }
-const DMG_URL = 'https://writeitdown.app/download/Write-It-Down-1.1.dmg';
+const DMG_URL = 'https://writeitdown.app/download/Write-It-Down-1.2.dmg';
 const sizes = [{ name: 'phone', width: 390, height: 844, engine: 'webkit' }, { name: 'desktop', width: 1440, height: 900, engine: 'chromium' }];
 const results = [];
 let waivers;
@@ -203,10 +203,10 @@ async function run(size, browser) {
         ok(r.status() === 200 && type === 'image/svg+xml', `${asset} ${r.status()} ${r.headers()['content-type']}`);
       }
     });
-    await step('SoftwareApplication JSON-LD parses: 4.99 USD, PreOrder, macOS 14+', async () => {
+    await step('SoftwareApplication JSON-LD parses: 4.99 USD, InStock, macOS 14+', async () => {
       const g = await ldGraph(); const a = g.find(x => x['@type'] === 'SoftwareApplication'); ok(a, 'no SoftwareApplication');
       ok(a.offers.price === '4.99' && a.offers.priceCurrency === 'USD', `offer ${JSON.stringify(a.offers)}`);
-      ok(/PreOrder$/.test(a.offers.availability), `availability ${a.offers.availability}`);
+      ok(/InStock$/.test(a.offers.availability), `availability ${a.offers.availability}`);
       ok(/macOS 14/.test(a.operatingSystem), `os ${a.operatingSystem}`);
     });
     await step('heading tree: one h1, h2 order per SEO.md, no h3 under how, 6 h3 under FAQ', async () => {

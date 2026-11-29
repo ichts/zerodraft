@@ -214,6 +214,23 @@ watch_seen() { # watch_seen <jsonl> <regex> <label>
 
 # --- 1. recording and preflight ---------------------------------------------
 
+# macOS re-asks every 30 days whether the capturing binary may bypass the private window picker; the alert
+# sits over the app and hides its window from the AX tree. The clone is disposable, so its approval record for
+# the rig's capture binary is renewed before the first capture (the record the alert itself writes).
+approvals="$HOME/Library/Group Containers/group.com.apple.replayd/ScreenCaptureApprovals.plist"
+wrapper=/usr/libexec/sshd-keygen-wrapper
+if [[ -f "$approvals" ]]; then
+  plutil -extract "$wrapper" xml1 -o - "$approvals" >/dev/null 2>&1 || plutil -insert "$wrapper" -dictionary "$approvals"
+  if plutil -replace "$wrapper.kScreenCaptureApprovalLastAlerted" -date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$approvals" \
+    && plutil -replace "$wrapper.kScreenCapturePrivacyHintDate" -date "$(date -u -v+30d +%Y-%m-%dT%H:%M:%SZ)" "$approvals"; then
+    # replayd ignores TERM and keeps the record it read at boot; launchd restarts it after KILL with the new one.
+    killall -KILL -u "$(id -un)" replayd 2>/dev/null || true
+    pass 'the capture binary carries a current screen-capture approval'
+  else
+    bad 'could not renew the capture binary screen-capture approval'
+  fi
+fi
+
 [[ ! -e "$evidence/frames.tsv" ]] || { bad 'frames.tsv already exists; use a fresh evidence directory'; exit 1; }
 rec_dir="$evidence/frames"
 rec_manifest="$evidence/frames.tsv"

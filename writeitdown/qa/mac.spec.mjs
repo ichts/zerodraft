@@ -925,9 +925,12 @@ test('legal pages state the 3-session trial, the local counter and the opt-in up
   await expect(updateNotice).toContainText('Check for updates automatically');
   await expect(updateNotice).toContainText('Check for Updates…');
 
-  // Only the Mac app ships, so the Windows app block and its licence terms are gone (C3).
-  await expect(page.locator('#windows')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(/Windows/i);
+  // The Windows app goes to the Microsoft Store (plan A), so its block states what it stores and sends, as the Mac's does.
+  const windows = page.locator('#windows ~ p').first();
+  await expect(page.locator('#windows')).toHaveText('Windows app');
+  await expect(windows).toContainText('The Windows app keeps writing in memory on your PC.');
+  await expect(windows).toContainText('in the Windows Credential Manager. That counter is not sent anywhere.');
+  await expect(page.locator('#windows ~ p').nth(1)).toContainText('the app itself makes no update check.');
   // Checkout names Stripe, word for word, in the Mac app block.
   const stripeSentence = "Checkout uses Stripe's page under its privacy policy. Stripe shares your email address and order details with us for support and refunds; we do not receive your card details.";
   const macCheckout = page.locator('#mac ~ p').filter({ hasText: 'Downloading the app makes an ordinary request' });
@@ -935,7 +938,7 @@ test('legal pages state the 3-session trial, the local counter and the opt-in up
   await expect(macCheckout).toContainText(stripeSentence);
   await expect(page.locator('main')).not.toContainText('payment provider');
   // The outside-request list names the apps that exist, not only the Mac page.
-  await expect(page.locator('main')).toContainText('The only outside requests are the cookieless analytics beacon and, on the Mac page, the buy page and in the Mac app, the license service.');
+  await expect(page.locator('main')).toContainText('The only outside requests are the cookieless analytics beacon and, on the Mac page, the buy page and in the Mac and Windows apps, the license service.');
 
   await page.goto('terms.html');
   const terms = page.locator('#mac + p');

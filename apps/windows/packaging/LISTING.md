@@ -54,8 +54,8 @@ Light and dark paper that follow Windows
 - Category: Productivity.
 - IARC questionnaire: no violence, sexual content, language, gambling, user-generated content shared with others,
   location sharing or in-app purchases of digital goods through the Store. Expected rating: suitable for all ages
-  (IARC 3+). The app opens the default browser to writeitdown.app for the licence; the questionnaire's purchase
-  question is answered for that link.
+  (IARC 3+). Buying the licence opens Stripe's hosted checkout in the default browser, outside the app; the
+  questionnaire's purchase question is answered for that link.
 
 ## Restricted capability: runFullTrust
 
@@ -63,15 +63,17 @@ Write It Down is a classic Win32 desktop program (Go with the mygo/CrychicUI too
 declares runFullTrust as every packaged desktop app does. It does not read or write the user's documents: the draft is
 held in memory only and is discarded when the session ends. It writes one small settings file (the default session
 length and pause limit), keeps its licence token, order number and trial counter in the Windows Credential Manager,
-contacts only https://licenses.writeitdown.app to activate and check a licence, and opens the default browser for
-checkout.
+contacts only https://licenses.writeitdown.app to activate and check a licence and to start a checkout, and opens the
+default browser for Stripe's hosted checkout.
 
 ## Notes for certification
 
 - Starting a session is free: choose a length on the first screen and press Begin. Three sessions run without a
   licence; a session is spent by its first keystroke.
-- After the third session the activation card asks for a license key. A purchase opens https://writeitdown.app/buy in
-  the browser. The tester does not need to buy anything to review the writing room.
+- After the third session the activation card asks for a license key. Buy asks https://licenses.writeitdown.app for a
+  Stripe hosted checkout and opens it (https://checkout.stripe.com/...) in the default browser; if the service cannot
+  answer, it opens https://writeitdown.app/mac.html instead. The tester does not need to buy anything to review the
+  writing room.
 - The draft deletes itself after a pause by design (the product's rule), not by a fault. Press Esc twice to leave a
   session.
 - Requirements: Windows 11 (MinVersion 10.0.22000.0), x64.

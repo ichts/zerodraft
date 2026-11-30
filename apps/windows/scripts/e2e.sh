@@ -46,8 +46,8 @@ scp -q "$W/config.json" $WIDHOST:C:/wid/qa/config.json
 ssh -N -R 127.0.0.1:18060:127.0.0.1:18060 -R 127.0.0.1:18061:127.0.0.1:18061 $WIDHOST </dev/null & TPID=$!
 echo "tunnel pid $TPID: $(ps -o command= -p $TPID | cut -c1-40)"
 sleep 3
-python3 scripts/mke2e.py "$S" "$NAME" "$BROWSER" > /tmp/$NAME.txt
-scripts/run-drv.sh "$NAME" /tmp/$NAME.txt 420 | tail -80
+python3 scripts/mke2e.py "$S" "$NAME" "$BROWSER" > ${TMPDIR:-/tmp}/$NAME.txt
+scripts/run-drv.sh "$NAME" ${TMPDIR:-/tmp}/$NAME.txt 420 | tail -80
 scp -q $WIDHOST:C:/wid/out/qa/app.log "$EV/$NAME/app.log" || true
 cp "$W/qaserver.log" "$EV/$NAME/qaserver.log"
 curl -s http://127.0.0.1:18061/qa/status > "$EV/$NAME/qa-status.json" || true

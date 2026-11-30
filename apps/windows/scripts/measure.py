@@ -17,7 +17,8 @@ def check(name, ok, detail):
 def load(n):
     return np.asarray(Image.open(os.path.join(D, f'{S}-{n}.png')).convert('RGB')).astype(int)
 
-PAGE = np.array([247, 247, 245]); WHEAT = np.array([233, 226, 206])
+# D-130 white paper on its wall, D-131 red: the light theme the captures run in.
+PAGE = np.array([243, 242, 239]); PAPER = np.array([252, 252, 250]); RED = np.array([154, 51, 38])
 
 SIZE = None
 for l in open(os.path.join(D, f'app-{S}-a.log')):
@@ -34,7 +35,8 @@ def client(im):
 
 def paper_rect(im, cl):
     x0, y0, x1, y1 = cl
-    d = ((im[:, :, 0] - im[:, :, 2]) >= 14) & ((im[:, :, 0] - im[:, :, 2]) <= 48) & (im[:, :, 0] > 200)  # wheat is warm (R-B ~27), the page and its shadow are neutral
+    # the sheet is one flat tone (D-124), lighter than the wall (#f3f2ef, 22 away); the session bar on its top edge is ink
+    d = (np.abs(im - PAPER).sum(axis=2) <= 6) | (np.abs(im - np.array([69, 67, 61])).sum(axis=2) <= 6)
     sub = d[y0:y1, x0:x1]
     r = np.where(sub.mean(axis=1) > 0.5)[0]; c = np.where(sub.mean(axis=0) > 0.5)[0]
     return x0 + c.min(), y0 + r.min(), x0 + c.max() + 1, y0 + r.max() + 1
@@ -71,21 +73,23 @@ check('three writing lines visible (current + two history steps)', len(lines) >=
 cur = lines[-1]
 anchor = pr[1] + round(0.33 * (ph / s)) * s
 curmid = oy + (cur[0] + cur[1]) / 2
-# The Mac sets the glyphs at the bottom of their 1.6 line box and puts the line's box on the anchor, so the live line's ink
-# centre is 14.5 DIP under the anchor (measured on the Mac room at 1040 x 720: x-height 257..269 on an anchor of 249, SYNC row 20)
-check('current line sits on the 33% anchor the way the Mac sets it (ink centre 14.5 DIP under it)', abs(curmid - (anchor + 14.5 * s)) <= 2.5 * s,
-      f'ink centre {curmid:.1f}px vs anchor {anchor:.1f}px + {14.5*s:.1f}px (line pitch {44.8*s:.1f}px)')
+# The live line's baseline sits half a pitch under the anchor (draw.go: oy = anchor + pitch/2 - writingBaseline), so the
+# check reads the baseline - the densest bottom row of the live line's ink - and holds for any writing face (D-132).
+prof = dark[cur[0]:cur[1]].sum(axis=1)
+base_live = oy + cur[0] + np.where(prof >= 0.5 * prof.max())[0].max() + 1
+check('current line baseline sits half a pitch under the 33% anchor', abs(base_live - (anchor + 22.4 * s)) <= 2.5 * s,
+      f'baseline {base_live:.1f}px vs anchor {anchor:.1f}px + {22.4*s:.1f}px')
 if len(lines) >= 2:
-    pitch = ((lines[-1][0] + lines[-1][1]) - (lines[-2][0] + lines[-2][1])) / 2
+    pitch = lines[-1][0] - lines[-2][0]   # ink tops: every row carries ascenders, descenders differ
     check('line pitch is 1.6 x 28 pt', abs(pitch - 44.8 * s) <= 2.5 * s, f'{pitch:.1f}px vs {44.8*s:.1f}px')
     # history ladder: darkness of each band (min channel average) must step 1 > .847 > .769
     def depth(bd):
         seg = ref[oy + bd[0]: oy + bd[1], ox: ox + (area[2] - area[0])].mean(axis=2)
         return 255 - np.percentile(seg, 2)
-    # the ladder's unit is the line ended by Return (D-088): the oldest visible row is the one that must be fainter
-    # than the live row
-    d0, d1 = depth(lines[-1]), (depth(lines[-3] if len(lines) > 2 else lines[-2]) if len(lines) > 1 else 0)
-    check('the oldest visible line is fainter than the writing line', d1 < d0 - 5, f'ink depth {d0:.0f} -> {d1:.0f}')
+    # the ladder's unit is the line ended by Return (D-088); the capture types one line with no Return, so every visible
+    # row is a row of the live line and carries its full ink
+    d0, d1 = depth(lines[-1]), depth(lines[-3] if len(lines) > 2 else lines[-2])
+    check('D-088: the rows of one line share one ink depth', abs(d1 - d0) <= 5, f'ink depth {d0:.0f} vs {d1:.0f}')
 
 if len(lines) >= 2:   # Q-04: a full history line is centred on the sheet (ink edges of a centred line are within a few px)
     full = lines[-2]
@@ -122,16 +126,24 @@ check('clock inset is 22 DIP from the paper edge', bool(len(xc)) and abs((pr[2] 
 # --- texture and tone on a blank patch of paper
 patch = ref[pr[1] + int(0.6 * ph): pr[1] + int(0.6 * ph) + int(120 * s), pr[0] + int(0.3 * pw): pr[0] + int(0.3 * pw) + int(200 * s)]
 mean, std = patch.reshape(-1, 3).mean(axis=0), patch.reshape(-1, 3).std(axis=0)
-check('paper mean is the Wheat token #e9e2ce', np.abs(mean - WHEAT).max() <= 7, f'mean {mean.round(1).tolist()} vs {WHEAT.tolist()}')
-check('paper carries the grain texture', std.mean() >= 3.5, f'std {std.round(1).tolist()}')
+check('paper mean is the white paper token #fcfcfa', np.abs(mean - PAPER).max() <= 3, f'mean {mean.round(1).tolist()} vs {PAPER.tolist()}')
+check('paper is one flat tone, no texture (D-124)', std.mean() <= 1.0, f'std {std.round(1).tolist()}')
 
 # --- stopped screen: one group at 33%
 st = load('06-stopped')
 cl2 = (0, 0, st.shape[1], st.shape[0]); pr2 = paper_rect(st, cl2)
-white = (np.abs(st - np.array([255, 255, 255])).sum(axis=2) <= 6)
+# the outlined pill: its hairline edge is the only long horizontal run lighter than ink and darker than the paper
+g2 = st.mean(axis=2)
+edge = (g2 > 150) & (g2 < 240)
 pw2 = pr2[2] - pr2[0]
-sub = white[pr2[1]:pr2[3], pr2[0] + pw2 // 4: pr2[2] - pw2 // 4]
-rr = np.where(sub.sum(axis=1) > 40)[0]
+sub = edge[pr2[1]:pr2[3], pr2[0] + pw2 // 4: pr2[2] - pw2 // 4]
+def run_len(row):
+    best = cur_ = 0
+    for v in row:
+        cur_ = cur_ + 1 if v else 0
+        best = max(best, cur_)
+    return best
+rr = np.array([i for i in range(sub.shape[0]) if run_len(sub[i]) >= 40 * s])   # text never draws a 40 DIP run
 pill = (pr2[1] + rr.min(), pr2[1] + rr.max() + 1) if len(rr) else None
 base = round(min(max(SIZE[0] * 0.05, 32), 48))
 check('stopped: pill is one headline tall', pill is not None and abs((pill[1] - pill[0]) - base * s) <= 2 * s + 2, f'{pill} height {pill[1]-pill[0] if pill else None}px vs {base*s:.0f}px')
@@ -159,7 +171,7 @@ if bs and pill:
 # --- kept screen
 kp = load('11-kept')
 cl3 = (0, 0, kp.shape[1], kp.shape[0]); pr3 = paper_rect(kp, cl3)
-blk = (np.abs(kp - np.array([28, 25, 23])).sum(axis=2) <= 25)
+blk = (np.abs(kp - np.array([69, 67, 61])).sum(axis=2) <= 25)
 sub = blk[pr3[1] + int(150 * s): pr3[1] + int(240 * s), pr3[0]: pr3[2]]
 def longest_run(row):
     best = cur = 0
@@ -167,8 +179,9 @@ def longest_run(row):
         cur = cur + 1 if v else 0
         best = max(best, cur)
     return best
-tight = (np.abs(kp - np.array([28, 25, 23])).sum(axis=2) <= 6)[pr3[1] + int(150 * s): pr3[1] + int(240 * s), pr3[0]: pr3[2]]
-full = np.where(tight.sum(axis=1) >= 60 * s)[0]
+# the ink pill in the D-130 ink
+tight = (np.abs(kp - np.array([69, 67, 61])).sum(axis=2) <= 6)[pr3[1] + int(150 * s): pr3[1] + int(240 * s), pr3[0]: pr3[2]]
+full = np.array([i for i in range(tight.shape[0]) if run_len(tight[i]) >= 60 * s], dtype=int)   # the pill fill, not heading ink
 if len(full):
     cols = np.where(tight[full.min(): full.max() + 1].sum(axis=0) >= 3)[0]
     px0, px1 = cols.min(), cols.max() + 1
@@ -237,8 +250,10 @@ if left_end:
     hint_ok = len(b2) == 1 and (max(left_end) + 1) > 300 * s
     detail = f'{len(b2)} ink band(s), row ink reaches {max(left_end)+1}px from the paper edge'
 check('Q-29: exit confirmation sits on the exit row, one baseline', hint_ok, detail)
-red = (np.abs(ea - np.array([99, 20, 11])).sum(axis=2) <= 90)[pe[3] - int(70 * s): pe[3] - int(20 * s), pe[0]: pe[2]]
-check('Q-29: the confirmation is set in the pen red', red.sum() > 40, f'{int(red.sum())} pen-red pixels in the footer row')
+band_ = ea[pe[3] - int(70 * s): pe[3] - int(20 * s), pe[0]: pe[2]]
+# the red's R-G is about 103; ClearType colour fringes on ink edges stay under 45
+red = ((band_[:, :, 0] - band_[:, :, 1]) >= 70).sum(); ink_ = (np.abs(band_ - np.array([69, 67, 61])).sum(axis=2) <= 40).sum()
+check('Q-29: the confirmation is set in ink, never the red', red == 0 and ink_ > 40, f'{int(ink_)} ink and {int(red)} red pixels in the footer row')
 
 # --- timing from the logs: warn at 5 s of silence, wipe at 8 s
 logp = os.path.join(D, f'app-{S}-a.log')
@@ -288,9 +303,10 @@ if 3 in saved and 1 in saved:
     def blank(im):
         return im[pr[1] + int(0.62 * ph): pr[1] + int(0.62 * ph) + int(100 * s), pr[0] + int(0.3 * pw): pr[0] + int(0.3 * pw) + int(160 * s)].reshape(-1, 3).mean(axis=0)
     c3, c1 = blank(saved[3]), blank(saved[1])
-    check('warn wash warms the paper towards #e8cfbb over the three seconds', c1[2] < c3[2] - 8 and abs(c1[2] - 187) < 25,
-          f'blue channel {c3[2]:.0f} (3) -> {c1[2]:.0f} (1), target 187')
-    red = (np.abs(saved[3] - np.array([99, 20, 11])).sum(axis=2) <= 60)
+    check('warn wash greys the paper towards #f4f3f0 over the three seconds (D-124)',
+          c1[1] < c3[1] - 3 and abs(c1[0] - c1[2]) <= 6,
+          f'green {c3[1]:.0f} (3) -> {c1[1]:.0f} (1), red-blue {c1[0] - c1[2]:.0f}')
+    red = (np.abs(saved[3] - RED).sum(axis=2) <= 60)
     reg = red[pr[1] + int(0.4 * ph): pr[3] - int(60 * s), pr[0] + int(0.3 * pw): pr[2] - int(0.3 * pw)]
     ys, xs = np.where(reg); xs = xs + int(0.3 * pw)
     if len(ys):
@@ -329,7 +345,8 @@ def under_line(name):
     top = int(anchor + 0.5 * 41.6 * s) + int(16 * s)             # under the descenders of the live line
     d_, y_, x_ = ink_rows(im, (p[0] + int(40 * s), top, p[2] - int(40 * s), top + int(40 * s)), 150)
     cols_ = np.where(d_.sum(axis=0) >= 2)[0]                     # two dark pixels in a column: the paper's flecks are single
-    red_ = (np.abs(im - np.array([99, 20, 11])).sum(axis=2) <= 90)[top: top + int(40 * s), p[0]: p[2]]
+    # the red's hue, not ClearType fringes on quiet ink
+    red_ = ((im[:, :, 0] - im[:, :, 1]) >= 70)[top: top + int(40 * s), p[0]: p[2]]
     if not len(cols_): return 0, 0, int(red_.sum())
     return (cols_.max() - cols_.min() + 1) / s, (x_ + (cols_.min() + cols_.max()) / 2 - (p[0] + p[2]) / 2) / s, int(red_.sum())
 if os.path.exists(os.path.join(D, f'{S}-10b-refusal-notice.png')):

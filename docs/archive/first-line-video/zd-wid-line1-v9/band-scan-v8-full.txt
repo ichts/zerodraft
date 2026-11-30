@@ -1,0 +1,5 @@
+full-K.mp4: frames=2284 size=1920x1080 frames_with_wall_band=1167
+  frames 99-272 (0-based) max_band=28px
+  frames 1092-2010 (0-based) max_band=122px
+  frames 2210-2283 (0-based) max_band=48px
+RESULT FAIL

@@ -1,0 +1,4 @@
+feed-K.mp4: frames=1291 size=1080x1080 frames_with_wall_band=597
+  frames 99-198 (0-based) max_band=212px
+  frames 695-1191 (0-based) max_band=272px
+RESULT FAIL

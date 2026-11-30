@@ -1,0 +1,18 @@
+== /Users/ichts/Desktop/Write It Down - Four Films
+   index.html: 26 local refs, all exist
+   jia-full.mp4: h264 1920x1080 27.83s aac=True size=4886122B OK
+   yi-full.mp4: h264 1920x1080 27.83s aac=True size=4870209B OK
+   jia-feed.mp4: h264 1080x1080 20.57s aac=True size=3577857B OK
+   yi-feed.mp4: h264 1080x1080 20.57s aac=True size=3759315B OK
+   frames/: 44 posters
+   -> /Users/ichts/Desktop/Write It Down - Four Films: PASS
+== /Users/ichts/firstmate-homes/first-line/data/zd-wid-four-films/films
+   index.html: 26 local refs, all exist
+   jia-full.mp4: h264 1920x1080 27.83s aac=True size=4886122B OK
+   yi-full.mp4: h264 1920x1080 27.83s aac=True size=4870209B OK
+   jia-feed.mp4: h264 1080x1080 20.57s aac=True size=3577857B OK
+   yi-feed.mp4: h264 1080x1080 20.57s aac=True size=3759315B OK
+   frames/: 44 posters
+   -> /Users/ichts/firstmate-homes/first-line/data/zd-wid-four-films/films: PASS
+
+ALL CHECKS PASSED (exit 0)

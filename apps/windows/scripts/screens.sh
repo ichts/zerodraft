@@ -9,7 +9,7 @@ WID_E2E_UPTO=screens scripts/e2e.sh 100 0 >/dev/null
 EV=${WID_EVIDENCE:-${TMPDIR:-/tmp}/wid-windows-evidence}
 rc=0
 echo "== picker (the Settings link has no Mac twin: SYNC.md row 36)"
-python3 scripts/compare_mac.py "${MAC_SNAPSHOTS:?}/picker-light.png" "$EV/e2e100/100-08-home-after-session-2.png" --region card --drop-win-rows 1 || rc=1
+python3 scripts/compare_mac.py "${MAC_SNAPSHOTS:?}/picker-white.png" "$EV/e2e100/100-08-home-after-session-2.png" --region card --drop-win-rows 1 || rc=1
 echo "== activation (the field is the Mac's bezel against a bordered box: its detector rows differ, the pills and text rows are what is compared)"
-python3 scripts/compare_mac.py "${MAC_SNAPSHOTS:?}/activation-light.png" "$EV/e2e100/100-09-upgrade-exhausted.png" --region card || rc=1
+python3 scripts/compare_mac.py "${MAC_SNAPSHOTS:?}/activation-white.png" "$EV/e2e100/100-09-upgrade-exhausted.png" --region card || rc=1
 exit $rc

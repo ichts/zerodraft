@@ -17,7 +17,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-PAGE = (247, 247, 245)
+PAGE = (243, 242, 239)  # D-130 wall
 
 
 def args():

@@ -16,7 +16,7 @@ def check(name, ok, detail):
 
 def load(n): return np.asarray(Image.open(os.path.join(D, f'{S}-{n}.png')).convert('RGB')).astype(int)
 def near(im, rgb, tol): return np.abs(im - np.array(rgb)).sum(axis=2) <= tol
-PAGE, WHITE, INK = (247, 247, 245), (255, 255, 255), (28, 25, 23)
+PAGE, WHITE, INK = (243, 242, 239), (252, 252, 250), (69, 67, 61)  # D-130 wall, sheet and ink
 
 def client(im):
     m = near(im, PAGE, 6)

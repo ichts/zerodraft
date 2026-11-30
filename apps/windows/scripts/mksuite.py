@@ -66,7 +66,8 @@ for k in ['z', 'y', 'a', 'x', 'v']: w('vk', k, 'ctrl')
 w('vk left shift'); w('sleep 500'); shot('08-denied')
 # 8 a click cannot place the caret; the next input still lands at the end
 mark('click_denied', 'click inside the draft, then type: no caret move, text lands at the end')
-w('click 700 330'); w('sleep 300'); w('type nihao' if not ja else 'type nihon'); w('sleep 300'); w('vk space')
+# the click lands on the draft's first row, in client DIPs wherever the window sits
+w('clickwin Write It Down 520 175'); w('sleep 300'); w('type nihao' if not ja else 'type nihon'); w('sleep 300'); w('vk space')
 if ja: w('sleep 300'); w('vk enter')
 w('sleep 400'); shot('09-after-click')
 # 9 the wipe lands while a composition is open; the next input starts a fresh session

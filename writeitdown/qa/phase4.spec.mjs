@@ -230,7 +230,8 @@ test('landing demo types into #cur after a hard load', async ({ page }, info) =>
     await expect(page.locator('#cur')).toHaveText(LINES.at(-1));
   } else {
     await page.clock.fastForward(TIMELINE.events[0].t + 100);
-    await expect(page.locator('#cur')).toHaveText(/^i/);
+    // typing has started from the script's first key
+    await expect(page.locator('#cur')).toHaveText(new RegExp('^' + LINES[0][0]));
   }
   await capture(page, info, 'demo-hard-load');
 });
@@ -1278,7 +1279,7 @@ test('demo is forward-only: every event appends, Backspace is tried once and blo
   const denies = events.filter(event => event.kind === 'deny');
   expect(denies).toHaveLength(1);
   const deny = denies[0];
-  expect(deny.cur).toBe("i'm just prete");
+  expect(deny.cur).toBe('if i stop to fix teh');
   expect(TIMELINE.typeEnd).toBeLessThan(15000);
   test.skip(info.project.use.reducedMotion === 'reduce', 'reduced motion renders the static draft');
   expect(await page.locator('#deny-key').count(), 'the demo carries no keycap affordance').toBe(0);
@@ -1327,7 +1328,7 @@ test('demo is forward-only: every event appends, Backspace is tried once and blo
   await seek(deny.t + 700);
   await expect(page.locator('#cur')).toHaveText(deny.cur);
   await seek(TIMELINE.typeEnd + 100);
-  await expect(page.locator('#prev-0')).toHaveText("i'm just prete pretending.");
+  await expect(page.locator('#prev-0')).toHaveText('if i stop to fix teh the line');
   await expect(page.locator('#prev-1')).toHaveText(LINES[1]);
   await expect(page.locator('#count')).toHaveText(typed(wordCount(LINES.join(' '))));
 });

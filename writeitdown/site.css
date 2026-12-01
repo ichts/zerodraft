@@ -183,7 +183,7 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
 .sound-pop[hidden]{display:none}
 .sound-vol{width:112px;accent-color:var(--ink)}
 .sound-vol:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-/* buttons: primary 48 ink pill, ghost 44, quiet 36 */
+/* buttons: primary and ghost 48 pills, quiet 36 */
 .home .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:48px;padding:0 var(--s5);border-radius:var(--r-pill);border:1px solid transparent;font:500 var(--t-ui)/1 var(--sans);white-space:nowrap;cursor:pointer;transition:transform var(--d-feedback) var(--ease-out)}
 @media (hover:hover) and (pointer:fine){.home .btn:hover{transform:translateY(-1px)}}
 .home .btn:active{transform:scale(.97)}
@@ -196,8 +196,6 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
    a pseudo-element, the way the theme button's does. */
 .home .nav-buy{position:relative;background:var(--ink) padding-box;color:var(--on-ink);border-color:transparent}
 .home .nav-buy::after{content:"";position:absolute;inset:-5px 0}
-/* On its own page Buy is where the reader already is: the pill drops its edge and underlines, still a link. */
-.home .nav-buy[aria-current="page"]{border-color:transparent}
 .home .room-nav .nav-buy{background:transparent;color:var(--ink);border-color:var(--hair)}
 /* A control that is working looks like it is working: the pressed-looking state is reserved for the press. */
 .home .btn:disabled{opacity:.6;cursor:progress}
@@ -507,8 +505,8 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
    Both are progressive enhancement, so a browser that does not know a property ignores it. Headings
    break into even lines; a paragraph or list item never ends on one lonely word. The two writing
    sheets (the demo and the room) keep the wrapping their measured geometry was set with, so the
-   anchor, the stopped group and the kept screen cannot move. The price and the price facts declare tabular
-   figures on their own rules, because the font shorthand resets them, and the clock, count and numeral rules
+   anchor, the stopped group and the kept screen cannot move. The price facts declare tabular
+   figures on their own rule, because the font shorthand resets them, and the clock, count and numeral rules
    already carry it. A button label never breaks onto a second line.
    The line-breaking rules stay on: no stylesheet here turns them off. */
 h1,h2,h3{text-wrap:balance}

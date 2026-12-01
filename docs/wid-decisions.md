@@ -2920,3 +2920,17 @@ first-screen position, the ink, the underline and the absence of a pill all stay
 - Tests: `qa/mac.spec.mjs` (the offer and the 1.2 download), `journey/journey.mjs` (the JSON-LD block and the
   DMG it fetches), `npm run release-check -- --download --live`.
 - Supersedes: the `PreOrder while buying is closed` clause of the landing contract in `writeitdown/AGENTS.md`.
+
+## D-134: the black paper's red is a vermilion, not a coral
+
+- Date: 2026-12-01. Captain, after the site audit: the dark `lose every word.` did not satisfy. D-131's black red
+  `#ec8878` was lifted to clear 7:1, and at that lightness the red washes out to coral pink. On the Artideck board
+  `dark-red` (five real dark landing captures: A `#e85d4a`, B `#e05344`, C `#d45a4c`, D a large/small split, E the
+  current value) the captain chose A.
+- Decision: the black paper's red is `#e85d4a` on every surface and every red site (the hand accent, the warning
+  numeral, the labels, the home status line, the activation and Settings messages). The white paper keeps `#9a3326`.
+- Contrast (black): 5.35:1 on the wall, 4.95:1 on the paper, 4.57:1 on the wash, 4.18:1 at the deepest wash. Red
+  words on the paper and the wall clear 4.5:1; the numeral is large text and its floor stays 3:1.
+- Tests: `qa/paper.spec.mjs`, `qa/mac.spec.mjs` (the four red sites), `PaperContrastTests`,
+  `DesignTokenTests.everyRoleIsTheWebsToken`, the Windows `check_tokens.sh`.
+- Supersedes: D-131's black red (`#ec8878`). D-131's white red stands.

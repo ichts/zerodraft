@@ -178,3 +178,14 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 
 - [x] 63. 首页演示文案换成哥选的方案 1 缩短版（2026-11-30 回「2」）：`staring at this blank page for an hour.` / `every sentence sounds wrong.` / `if i stop to fix teh` 被拒后接 ` the line` / `i will never`。打字在 12.1 秒内结束（测试上限 15 秒）；电脑宽度每句一行，手机宽度可用 311 px，第 1、2 句会折行（Quattro 在 21 px 下一行约 20 个字母，原文案同样折行）。
   - Gemini 审查通过，CI 绿；2026-12-01 与 privacy.html #windows 一起上线（快照 writeitdown.app-20261201T012459.tgz），journey:live 86 pass、0 fail，release-check --download --live 通过。
+
+### N. 全站画面规范体检（哥：「搞」，2026-12-01）
+
+- [x] 64. 全站截图体检：14 个页面（含 `#trial` 房间），电脑 1440、手机 390，浅色、深色，整页截图逐张看，列出全部瑕疵。
+- [x] 65. 同行并排按钮等高：`.btn-primary` 48px 和 `.btn-ghost` 44px 并排时差 4px（buy、mac、download、首页 Pricing 一并统一）；导航栏 Buy、Download for Mac、主题按钮按实际渲染像素核对。
+- [x] 66. 重做价格排版：不再用 116px 的大号 Allo 和大价格上的 tabular-nums；`$4.99` 和 `once` 分出主次；首页 Pricing、`buy.html`、`mac.html` 三处统一。
+- [x] 67. 体检中发现的其余瑕疵：购买页导航 Buy 的下划线去掉；下载页两张卡等高、手机上两个按钮同宽；Mac 页购买卡按钮下一行拉开间距；首页第一张卡换成新演示的句子。问答页最后一个问句式分组标题和下面的小问题字号混在一起，要改文案，留给哥决定。
+- [ ] 68. 修后全站截图做成画板给哥逐页看，同时送 Gemini 审查；哥点头、CI 绿之后再上线。
+  - 画板 `site-audit`：哥看过，除深色红以外全部 OK（2026-12-01）。
+- [ ] 69. 深色红：哥嫌 `#ec8878` 偏珊瑚粉。画板 `dark-red` 放了 5 个方案，哥选 A `#e85d4a`。三端换值，记入 D-134（只取代 D-131 的深色红）。
+  - 全矩阵测试第一次跑有 2 条失败（phase4 时间条连续变短、mac 主题切换），单独各重跑 5 遍，80 次全过；判断是全量跑时机器负载造成的时序问题，CI 上再核对一次。

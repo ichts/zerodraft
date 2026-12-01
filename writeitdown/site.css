@@ -187,16 +187,17 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
 .home .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:48px;padding:0 var(--s5);border-radius:var(--r-pill);border:1px solid transparent;font:500 var(--t-ui)/1 var(--sans);white-space:nowrap;cursor:pointer;transition:transform var(--d-feedback) var(--ease-out)}
 @media (hover:hover) and (pointer:fine){.home .btn:hover{transform:translateY(-1px)}}
 .home .btn:active{transform:scale(.97)}
-.home .btn-primary{background:var(--ink);color:var(--on-ink)}
-.home .btn-ghost{height:44px;background:var(--sheet);border-color:var(--hair-2);color:var(--ink)}
+/* A solid pill fills only inside its border, so it reads the same height as an outline pill beside it. */
+.home .btn-primary{background:var(--ink) padding-box;color:var(--on-ink)}
+.home .btn-ghost{background:var(--sheet);border-color:var(--hair-2);color:var(--ink)}
 .home .btn-quiet{height:36px;padding:0 var(--s4);font-size:14px;background:var(--sheet);border-color:var(--hair-2)}
 /* The header's Buy (D-122): the 36 px pill in the primary button's ink fill and text colour, so it reads as the way to
    pay and never as a disabled control beside the white Download for Mac outline pill. The hit area grows to 44 px with
    a pseudo-element, the way the theme button's does. */
-.home .nav-buy{position:relative;background:var(--ink);color:var(--on-ink);border-color:transparent}
+.home .nav-buy{position:relative;background:var(--ink) padding-box;color:var(--on-ink);border-color:transparent}
 .home .nav-buy::after{content:"";position:absolute;inset:-5px 0}
 /* On its own page Buy is where the reader already is: the pill drops its edge and underlines, still a link. */
-.home .nav-buy[aria-current="page"]{border-color:transparent;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.home .nav-buy[aria-current="page"]{border-color:transparent}
 .home .room-nav .nav-buy{background:transparent;color:var(--ink);border-color:var(--hair)}
 /* A control that is working looks like it is working: the pressed-looking state is reserved for the press. */
 .home .btn:disabled{opacity:.6;cursor:progress}
@@ -292,10 +293,11 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
 .home .mac-card{padding:28px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:28px;align-items:start}
 .mac-card h2{text-align:left;font-size:clamp(30px,3.6vw,44px)}
 .mac-card .price-fig{margin:var(--s5) 0 0;display:grid;gap:var(--s1)}
-.price-amt{font:var(--w-display) clamp(52px,12.8vw,96px)/1 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* One price on every page: the amount in proportional figures (tabular ones open the point), the unit a quiet step down on its baseline. */
+.price-amt{font:var(--w-display) clamp(48px,7vw,72px)/1 var(--serif);letter-spacing:-.025em;color:var(--ink)}
+.home .price-unit{font-weight:400;font-size:.42em;letter-spacing:0;color:var(--mute)}
 .price-note{font:400 var(--t-ui)/1.4 var(--sans);color:var(--mute)}
 .mac-card .actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
-.mac-card .actions .btn{height:48px}
 .facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content minmax(0,1fr)}
 .facts li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:baseline;column-gap:14px;padding:14px 0;border-bottom:1px solid var(--hair);font:400 var(--t-ui)/1.4 var(--sans);color:var(--mute)}
 .facts li:first-child{padding-top:0}
@@ -375,13 +377,15 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
 .reqs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px}
 .reqs li{padding:12px 0;border-bottom:1px solid var(--hair);font-size:15px;color:var(--mute)}
 .reqs b{display:block;color:var(--ink);font-weight:600}
-.steps3{max-width:760px;margin:20px auto 0;display:grid;grid-template-columns:repeat(2,1fr);align-items:start;gap:16px}
+.steps3{max-width:760px;margin:20px auto 0;display:grid;grid-template-columns:repeat(2,1fr);align-items:stretch;gap:16px}
 .steps3 .card{--pad:20px;padding:var(--pad)}
 .steps3 h2{margin:0 0 6px;text-align:left;font:var(--w-display) 20px/1.2 var(--serif)}
 .steps3 p{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.55}
 .steps3 a,.dl-alt a{text-decoration:underline;text-underline-offset:3px}
 .dl-alt{margin:28px auto 0;padding-bottom:var(--s8)}
 @media (max-width:820px){.reqs,.steps3{grid-template-columns:1fr}.dlbox{--pad:22px}}
+/* On a phone the two download actions stack at one width, as the landing's Pricing pair does. */
+@media (max-width:560px){.dlbox .actions .btn{flex:1 1 100%}}
 @media (max-width:364px){.dlbox{--pad:12px}}
 /* A phone head: the whole head is left-aligned on the page edge, so the headline and the 34ch deck
    start on one edge instead of stacking centred lines with different left edges (D-060). */
@@ -398,8 +402,8 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
 .home main.buy{display:flex;flex-direction:column;align-items:center;justify-content:center;
   min-height:calc(100vh - var(--nav-h));min-height:calc(100svh - var(--nav-h));
   padding:var(--s7) var(--gut) var(--s8);text-align:center}
-.home .buy-price{margin:0;font:var(--w-display) clamp(52px,12.8vw,116px)/1 var(--serif);letter-spacing:-.03em;
-  font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.home .buy-price{margin:0;font:var(--w-display) clamp(56px,11vw,88px)/1 var(--serif);letter-spacing:-.025em;
+  color:var(--ink);white-space:nowrap}
 .home .buy-facts{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;gap:var(--s1);
   font:400 var(--t-body)/1.5 var(--sans);color:var(--mute)}
 .home .buy .doc-actions{justify-content:center;margin-top:var(--s6)}
@@ -451,6 +455,7 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
 .home .doc .doc-meta,.home .doc .doc-status{margin:var(--s3) 0 0;font:400 var(--t-small)/1.6 var(--sans);color:var(--mute)}
 .home .doc .doc-status[role="alert"]{color:var(--ink)}
 .home .doc .doc-status + .doc-note{margin-top:var(--s2)}
+.home .doc .doc-actions + .doc-note{margin-top:var(--s4)}
 .home .doc .doc-meta{margin-top:var(--s7)}
 .home .doc a:not(.btn){color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:color-mix(in oklab,var(--ink) 35%,transparent)}
 .home .doc a:hover{text-decoration-color:currentColor}
@@ -466,7 +471,8 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
 .home .doc-buy{padding:clamp(24px,4vw,40px);scroll-margin-top:var(--s4)}
 .home .doc-buy h2{margin:0}
 .home .price-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s2) var(--s3);margin:var(--s4) 0 0}
-.home .price-row .doc-price{margin:0;font:var(--w-display) 32px/1.1 var(--serif);letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.home .price-row .doc-price{margin:0;font:var(--w-display) 32px/1.1 var(--serif);letter-spacing:-.015em;color:var(--ink)}
+.home .price-row .price-unit{font-size:17px}
 .home .doc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s5)}
 .home .doc-actions form{margin:0;display:flex}
 /* One width per control. Both labels change with the state machine - `Buy for $4.99 once` becomes

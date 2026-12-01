@@ -1,5 +1,5 @@
 /**
- * [INPUT]: writeitdown/tokens.css (D-124: the white and the black paper, one red per mode; values D-130, red D-131) and the window's effective
+ * [INPUT]: writeitdown/tokens.css (D-124: the white and the black paper, one red per mode; values D-130, red D-131 and D-134) and the window's effective
  *          appearance, which follows the system.
  * [OUTPUT]: FirstLineColors - dynamic AppKit roles for the page (page, sheet, ink, mute, chrome, hairlines, sheet ring,
  *           red, on-ink) and for the writing sheet (paper tone, paper ink, quiet, the numeral red, wash, deep wash,
@@ -42,8 +42,8 @@ enum FirstLineColors {
             page: 0x141413, sheet: 0x1C1C1A, tagBackground: 0x232321,
             ink: 0xDCDAD3, mute: 0xA3A29B, onInk: 0x1C1C1A,
             hairBase: 0xDCDAD3, hair: 0.10, hairStrong: 0.18,
-            red: 0xEC8878, redText: 0xEC8878,
-            paper: 0x1C1C1A, paperInk: 0xDCDAD3, paperQuiet: 0xBDBBB3, paperDanger: 0xEC8878,
+            red: 0xE85D4A, redText: 0xE85D4A,
+            paper: 0x1C1C1A, paperInk: 0xDCDAD3, paperQuiet: 0xBDBBB3, paperDanger: 0xE85D4A,
             paperWash: 0x232321, paperWashDeep: 0x2A2A27,
             paperHairBase: 0xDCDAD3, paperHair: 0.16, paperHairStrong: 0.30,
             history: [1, 0.172, 0.061], shadow: 0x000000)

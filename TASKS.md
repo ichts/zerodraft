@@ -197,6 +197,9 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
   - Gemini 审查（agy，O70-r1）通过。
 - [ ] 71. `feedback.trefoilstudio.com` DNS 解析不到，线上 journey 页脚 2 项失败。用 gb-send 请 GB 查。
   - GB 回复：权威 DNS 上是 NXDOMAIN，A 和 CNAME 记录都没有。trefoilstudio.com 本身正常。Gemini 总管核实了：反馈服务在 95.216.150.141 上运行，Caddy 也已配好；缺的是 Spaceship 里 `feedback` 那条 A 记录。要等哥或 GB 在 Spaceship 加上，加好后重跑 journey:live。
-- [ ] 72. 宣传片 v10：沿用 v9 剧本和节奏，按现在的 1.2 视觉重录房间画面，片尾换成 `Keep typing or lose every word.` 和 `writeitdown.app`，出宽幅和方幅两版。
+- [x] 72. 宣传片 v10：沿用 v9 剧本和节奏，按现在的 1.2 视觉重录房间画面，片尾换成 `Keep typing or lose every word.` 和 `writeitdown.app`，出宽幅和方幅两版。
+  - 三段画面从线上 writeitdown.app 重录，视口 1280x780，纸面 1216x684，正好 16:9。锚点和 v9 逐帧一致，例如重新开始的第一个键在 21580 ms，第 1295 帧。删稿后直接用产品自己的 `You stopped. / Draft deleted.`，去掉了 v9 的红字遮罩。方幅的保留页单独录了一段 780x800，让整稿落在方框里。
+  - 验收：配乐 PCM md5 与 v9 底轨一致。宽幅 2284 帧、方幅 1291 帧，0 帧墙色带（扫描能抓出真墙带）。0 帧拼贴坏帧：并发 2 渲染时出了 37 帧和 7 帧，改成并发 1 后没有了。0 帧顶角进度条残影：镜头从 1.06 拉到 1.08。另外逐帧抽查过联系表。
+  - 成片在项目内 `.audit/film-v10/out/`（不进仓库）。
 - [ ] 73. Windows Store 1.0（哥 2026-12-01 放行 vivobook-1）：在 vivobook-1 上用最新构建复跑拼音输入法和 `e2e.sh`；打无签名 Store MSIX；截 5 张 16:9 商店图；把 Windows 全流程截图做成画板给哥看。哥点头后，把 MSIX、截图和 LISTING.md 放到 GB 能拿到的路径，请 GB 替换 Submission 1 并提交认证。
   - 拼音复跑第 1 次挂了 10 项：测试驱动 drv.exe 是控制台程序，Windows Terminal 给它开的窗口抢走了前台，按键都打进了驱动自己的控制台。已改：5 个脚本都把驱动编成无窗口程序；驱动再调起 cmd 或 taskkill 时也不开窗口。Gemini 审查 W73 第 1 轮打回（漏了这两个子进程），第 2 轮通过。第 2 次复跑，开头 4 项和点击拒绝都通过了，之后前台被一个外部窗口「gdlab source」抢走，测试停下，等哥关掉 gdlab。

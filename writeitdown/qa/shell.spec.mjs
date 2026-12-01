@@ -432,6 +432,20 @@ test('footers keep Contact without repeating its address in the copy row', async
   }
 });
 
+// Board #78: the shared feedback page is reached from footers only, never from the writing room.
+test('footers link Feedback with this page as context, and the room shows no Feedback link', async ({ page }) => {
+  for (const path of [...pages, '404.html']) {
+    await page.goto(path);
+    const name = path === 'index.html' ? 'home' : path === 'download/' ? 'download' : path.replace('.html', '');
+    const links = page.locator('.home-foot nav[aria-label="Help"] a');
+    await expect(links).toHaveText(['Support', 'Feedback', 'Contact']);
+    await expect(links.nth(1)).toHaveAttribute('href', `https://feedback.trefoilstudio.com/?app=writeitdown&os=web&page=${name}`);
+  }
+  await page.goto('index.html#trial');
+  await expect(page.locator('#room')).toBeVisible();
+  await expect(page.locator('a[href*="feedback.trefoilstudio.com"]:visible')).toHaveCount(0);
+});
+
 test('the phone room nav keeps only the theme icon, and the Mac link moves into the exit row', async ({ page }, info) => {
   test.skip(info.project.use.viewport.width !== 390, 'phone layout');
   await page.goto('index.html#trial');

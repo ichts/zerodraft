@@ -183,7 +183,7 @@ struct SettingsTests {
         #expect(controller.window?.acceptsMouseMovedEvents == true)
         let delegate = FirstLineAppDelegate(appState: state)
         let menu = MainMenuBuilder.buildMenu(appState: state, validationOwner: delegate)
-        #expect(menu.items.last?.submenu?.items.contains { $0.keyEquivalent == "i" } == false)
+        #expect(menu.items.first { $0.submenu?.title == "Navigate" }?.submenu?.items.contains { $0.keyEquivalent == "i" } == false)
     }
 
     @Test func nativeFullScreenExitRestoresChromeWithoutDiscardingDraft() {
@@ -285,7 +285,7 @@ struct KeyboardFlowTests {
                                  installIDStore: InstallIDStore(configDirectory: root))
             let delegate = FirstLineAppDelegate(appState: state)
             let menu = MainMenuBuilder.buildMenu(appState: state, validationOwner: delegate)
-            let home = try #require(menu.items.last?.submenu?.items.first { $0.keyEquivalent == "0" })
+            let home = try #require(menu.items.first { $0.submenu?.title == "Navigate" }?.submenu?.items.first { $0.keyEquivalent == "0" })
             #expect(home.target === delegate)
             #expect(delegate.validateMenuItem(home))
 
@@ -368,7 +368,7 @@ struct KeyboardFlowTests {
         }
         let delegate = FirstLineAppDelegate(appState: state, windowController: windowController)
         let menu = MainMenuBuilder.buildMenu(appState: state, validationOwner: delegate)
-        let command = try #require(menu.items.last?.submenu?.items.first { $0.keyEquivalent == "n" })
+        let command = try #require(menu.items.first { $0.submenu?.title == "Navigate" }?.submenu?.items.first { $0.keyEquivalent == "n" })
         if !fromKept {
             // A live draft asks first (QuitGuardTests); the repeat inside the window is the confirmation.
             #expect(NSApplication.shared.sendAction(command.action!, to: command.target, from: command))
@@ -409,7 +409,7 @@ struct KeyboardFlowTests {
         room.copyKeptText()
         #expect(board.string(forType: .string) == "the entire draft")
         let menu = MainMenuBuilder.buildMenu(appState: state, validationOwner: FirstLineAppDelegate())
-        let copy = menu.items.last?.submenu?.items.first { $0.keyEquivalent == "c" }
+        let copy = menu.items.first { $0.submenu?.title == "Navigate" }?.submenu?.items.first { $0.keyEquivalent == "c" }
         #expect(copy?.action == #selector(FirstLineAppDelegate.copyKept(_:)))
     }
 

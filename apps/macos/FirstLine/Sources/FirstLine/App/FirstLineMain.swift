@@ -89,6 +89,7 @@ final class FirstLineAppDelegate: NSObject, NSApplicationDelegate {
     @objc func openSettings(_ sender: Any?) { appState.openSettings() }
     @objc func terminateApp(_ sender: Any?) { NSApp.terminate(nil) }
     @objc func checkForUpdates(_ sender: Any?) { updateController?.checkForUpdates() }
+    @objc func sendFeedback(_ sender: Any?) { appState.openFeedback() }
     @objc func orderFrontStandardAboutPanel(_ sender: Any?) {
         NSApp.orderFrontStandardAboutPanel(nil)
     }
@@ -107,6 +108,9 @@ extension FirstLineAppDelegate: NSMenuItemValidation {
             // Available even when the trial is used up; never while a writing session is active.
             return UpdatePolicy.mayRunUserInitiatedCheck(hasUpdater: updateController != nil,
                                                          isWritingSessionActive: appState.isWritingSessionActive)
+        case #selector(sendFeedback):
+            // The browser never takes the screen from a writing session.
+            return !appState.isWritingSessionActive
         case #selector(closeWindow):
             return true
         case #selector(openWriting), #selector(goHome):

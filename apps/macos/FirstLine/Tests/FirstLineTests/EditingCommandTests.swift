@@ -51,7 +51,7 @@ struct EditingCommandTests {
         let delegate = FirstLineAppDelegate(appState: state)
         let menu = MainMenuBuilder.buildMenu(appState: state, validationOwner: delegate)
 
-        #expect(menu.items.compactMap { $0.submenu?.title } == ["", "Edit", "Navigate"],
+        #expect(menu.items.compactMap { $0.submenu?.title } == ["", "Edit", "Navigate", "Help"],
                 "the Edit menu sits between the app menu and Navigate")
 
         // D-085: one verb for beginning a session, so Cmd+N reads Begin, never New Piece.

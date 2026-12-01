@@ -42,6 +42,13 @@ final class AppState {
                            publicKey: Data(base64Encoded: configuration["WIDLicensePublicKey"] as? String ?? "") ?? Data())
     }
     static let webTrialURL = URL(string: "https://writeitdown.app/")!
+    /// The studio's shared feedback page; the query carries product, version and platform (board #78).
+    static var feedbackURL: URL {
+        var c = URLComponents(string: "https://feedback.trefoilstudio.com/")!
+        c.queryItems = [URLQueryItem(name: "app", value: "writeitdown"), URLQueryItem(name: "v", value: displayVersion),
+                        URLQueryItem(name: "os", value: "mac")]
+        return c.url!
+    }
     /// Public Mac page used when the hosted checkout request fails. This is the error fallback,
     /// never the in-app Buy action itself.
     static var checkoutURL: URL? { checkoutURL(in: configuration) }
@@ -328,6 +335,10 @@ final class AppState {
 
     func openWebTrial() {
         openExternalURL(Self.webTrialURL)
+    }
+
+    func openFeedback() {
+        openExternalURL(Self.feedbackURL)
     }
 
     func openLicenseHelp() {

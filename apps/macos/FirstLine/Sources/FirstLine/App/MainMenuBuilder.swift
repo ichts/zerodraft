@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 AppKit、App/AppState
- * [OUTPUT]: AppKit 菜单，包含标准 Edit 菜单（Undo/Redo/Cut/Copy/Paste/Select All，nil target 走 responder chain）、Cmd+N 新篇、Cmd+C 成稿复制、Cmd+W 关窗、Cmd+, Settings 与 Check for Updates…。
+ * [OUTPUT]: AppKit 菜单，包含标准 Edit 菜单（Undo/Redo/Cut/Copy/Paste/Select All，nil target 走 responder chain）、Cmd+N 新篇、Cmd+C 成稿复制、Cmd+W 关窗、Cmd+, Settings、Check for Updates… 与 Help 菜单的 Send Feedback…。
  * [POS]: 菜单 target-action 桥接 AppDelegate，动态命令由 validateMenuItem 验证；标准编辑命令不带 target，由 AppKit 按 first responder 校验后交给正在编辑的文本框。
  * [PROTOCOL]: 变更时更新此头部，然后检查 FirstLine/AGENTS.md
  */
@@ -122,6 +122,14 @@ enum MainMenuBuilder {
         )
         homeItem.target = validationOwner
         navigateMenu.addItem(homeItem)
+
+        let helpMenuItem = NSMenuItem()
+        mainMenu.addItem(helpMenuItem)
+        let helpMenu = NSMenu(title: "Help")
+        helpMenuItem.submenu = helpMenu
+        let feedbackItem = NSMenuItem(title: "Send Feedback…", action: #selector(FirstLineAppDelegate.sendFeedback(_:)), keyEquivalent: "")
+        feedbackItem.target = validationOwner
+        helpMenu.addItem(feedbackItem)
 
         _ = appState // 保留 appState 参数以显式声明构建期的依赖；validation 由 validateMenuItem 用 target 驱动。
 

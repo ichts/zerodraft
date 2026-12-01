@@ -1,15 +1,13 @@
 name: writeitdown
 
-# The writeitdown acceptance suite (writeitdown/playwright.config.mjs) runs only on the nightly schedule and by hand
-# (`workflow_dispatch`), both with the full matrix, `WID_MATRIX=full`: every spec in both themes at both widths with
+# The writeitdown acceptance suite (writeitdown/playwright.config.mjs) runs only by hand
+# (`workflow_dispatch`), with the full matrix, `WID_MATRIX=full`: every spec in both themes at both widths with
 # and without Reduce Motion. Run it by hand before a release.
-# Every job runs on the self-hosted `ichts-linux` runner (an Ubuntu arm64 VM on the Mac mini, one job at a time), so
-# the suite is one shard on Playwright's arm64 Chromium; the job named `test` at the bottom is the single required check.
+# Every job runs on the self-hosted `ichts-linux` runner (an Ubuntu 24.04 x86_64 VM on L13, one job at a time), so
+# the suite is one shard on Playwright's x86_64 Chromium; the job named `test` at the bottom is the single required check.
 # It always reports: success when every shard passed or when the web suite was legitimately skipped
 # (a changes-detection job, not `on.paths`, so a required check never stays pending).
 on:
-  schedule:
-    - cron: '17 3 * * *'
   workflow_dispatch:
 
 # A newer push to the same PR ref supersedes the older run. Runs on main are never cancelled.

@@ -531,7 +531,7 @@ const measureHeaderMark = (brand) => brand.evaluate(async (el) => {
   return {
     box: { width: +box.width.toFixed(2), height: +box.height.toFixed(2) },
     chipInkShare: chipInk / (chip * chip), chipHoleShare: chipHole / (chip * chip),
-    glyphBounds, holeBounds,
+    chip, glyphBounds, holeBounds,
     splitLength: best.length, splitContrast: +(Math.min(best.left, best.right) - floor).toFixed(2),
     topOfChipIsPlate: plate.alpha(Math.round(chip / 2), Math.round(chip * 0.06)) > 127,
     wordInkShare: wordInk / wordTotal, polarity: plateLight - glyphLight,
@@ -558,6 +558,7 @@ test('the header lockup shows the A mark chip beside the wordmark', async ({ pag
       expect(mark.chipHoleShare, `${at} the W leaves most of the plate visible`).toBeLessThan(0.4);
       for (let axis = 0; axis < 4; axis += 1)
         expect(Math.abs(mark.glyphBounds[axis] - mark.holeBounds[axis]), `${at} the W stays aligned with the plate`).toBeLessThanOrEqual(3);
+      expect(Math.abs(mark.holeBounds[0] - (mark.chip - 1 - mark.holeBounds[2])), `${at} the W sits centred in the chip`).toBeLessThanOrEqual(1);
       const direction = info.project.use.colorScheme === 'light' ? 1 : -1;
       expect(mark.polarity * direction, `${at} light plate with dark glyphs, dark plate with light glyphs`).toBeGreaterThan(0.6);
       if (path === 'index.html' && index === 0) {

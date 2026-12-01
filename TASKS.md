@@ -166,7 +166,8 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 ### M. Windows 上架 Microsoft Store（方案 A）与宣传片（哥：「开搞」，2026-11-30）
 
 - [x] 57. 抢救宣传片源文件：从 firstmate 清理备份和 `/var/tmp/2026-10-08-wid-line1-v9` 提取简报、报告、脚本和 Remotion 工程源码，放到 `docs/archive/first-line-video/`。录屏帧（约 2 GB）和 Mixkit 音乐不进公开仓库，README 写明曲名和授权。
-- [ ] 58. 用 gb-send 问 GB：Submission 1（2026-11-05）的状态和回执，以及能否直接建 Submission 2。
+- [x] 58. 用 gb-send 问 GB：Submission 1（2026-11-05）的状态和回执，以及能否直接建 Submission 2。
+  - GB 回复（基建群 seq 324/325）：Submission 1 已撤回到 In draft，各项为 Complete；准备好新 MSIX、截图和 LISTING.md 放到 GB 可达路径，即可替换并提交认证，不必新建 Submission 2。
 - [x] 59. Store 列表资料 `apps/windows/packaging/LISTING.md`：标题、简短描述、完整描述（首段披露方案 A）、隐私政策 URL、IARC 参考、真实的 runFullTrust 说明（草稿只在内存里；只存本地设置，授权存在 Windows 凭据管理器）、给认证人员的测试说明。
 - [ ] 60. vivobook-1 实机验收：Smart App Control 实测已关闭（`VerifiedAndReputablePolicyState=0`）。跑 `capture.sh` 和 `ime-suite.sh`，证据放在项目内、用完删除；打 `package-msix.sh store` 无签名包；出 4 到 5 张 16:9（不小于 1366x768）的 Calm 新界面截图。
   - 进度（2026-11-30）：`capture.sh` 实机测量在 100% 下 33/33 通过；150% 下 32/33，「停止屏整组中点」偏低 5.7 DIP，原因是这条检查拿标题墨迹当组的上沿，100% 下也偏 5 DIP，属于检查本身粗糙。刻意改坏的 anchor35 构建按预期判失败。微软拼音 10/11 通过，唯一失败的 click_denied 是脚本用了屏幕绝对坐标，已改成窗口内坐标；复跑时 vivobook-1 的前台是别人的「gdlab doc」，按键可能打进了那个文档，所以中止了实机输入，复跑待机器空闲。
@@ -175,4 +176,5 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 - [x] 62. `privacy.html` 新增 `#windows` 一节：Windows 版的数据实况（设置文件；凭据管理器里的授权和试用计数；随机安装 ID；更新只由 Store 推送）。Store 列表的隐私链接指向这一节。
 - [ ] 61. 评估按 1.2 新视觉重渲宣传片 v10 的可行性和工作量。
 
-- [ ] 63. 首页演示文案换成哥选的方案 1 缩短版（2026-11-30 回「2」）：`staring at this blank page for an hour.` / `every sentence sounds wrong.` / `if i stop to fix teh` 被拒后接 ` the line` / `i will never`。打字在 12.1 秒内结束（测试上限 15 秒）；电脑宽度每句一行，手机宽度可用 311 px，第 1、2 句会折行（Quattro 在 21 px 下一行约 20 个字母，原文案同样折行）。
+- [x] 63. 首页演示文案换成哥选的方案 1 缩短版（2026-11-30 回「2」）：`staring at this blank page for an hour.` / `every sentence sounds wrong.` / `if i stop to fix teh` 被拒后接 ` the line` / `i will never`。打字在 12.1 秒内结束（测试上限 15 秒）；电脑宽度每句一行，手机宽度可用 311 px，第 1、2 句会折行（Quattro 在 21 px 下一行约 20 个字母，原文案同样折行）。
+  - Gemini 审查通过，CI 绿；2026-12-01 与 privacy.html #windows 一起上线（快照 writeitdown.app-20261201T012459.tgz），journey:live 86 pass、0 fail，release-check --download --live 通过。

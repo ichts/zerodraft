@@ -14,7 +14,7 @@ if [ -n "$WID_PREBUILT_EXE" ]; then CAP_EXE=$WID_PREBUILT_EXE; else
   GOOS=windows GOARCH=amd64 go build -tags "widqa$TAGS" -ldflags "-H=windowsgui" -o ${TMPDIR:-/tmp}/wid-cap.exe ./cmd/wid
   scp -q ${TMPDIR:-/tmp}/wid-cap.exe $WIDHOST:C:/wid/stage/wid-cap.exe
 fi
-GOOS=windows GOARCH=amd64 go build -o cmd/drv/drv.exe ./cmd/drv
+GOOS=windows GOARCH=amd64 go build -ldflags "-H=windowsgui" -o cmd/drv/drv.exe ./cmd/drv
 NAME=cap$S${WID_BREAK:+-broken-$WID_BREAK}
 python3 scripts/mkcapture.py "$S" "$NAME" "$CAP_EXE" > ${TMPDIR:-/tmp}/$NAME.txt
 [ -n "$WID_BREAK" ] && { printf "setenv WID_BREAK=%s\n" "$WID_BREAK"; cat ${TMPDIR:-/tmp}/$NAME.txt; } > ${TMPDIR:-/tmp}/$NAME.brk && mv ${TMPDIR:-/tmp}/$NAME.brk ${TMPDIR:-/tmp}/$NAME.txt || true

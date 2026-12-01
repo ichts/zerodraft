@@ -219,6 +219,9 @@ func windows() []win {
 	return ws
 }
 
+// drv is built -H=windowsgui (no console window to take the foreground), so drv.log is the record.
+var noWindow = &syscall.SysProcAttr{CreationFlags: 0x08000000} // CREATE_NO_WINDOW for the console tools it runs
+
 func logf(format string, a ...any) {
 	line := fmt.Sprintf("%d.%06d ", time.Now().Unix(), time.Now().Nanosecond()/1000) + fmt.Sprintf(format, a...)
 	fmt.Println(line)
@@ -414,10 +417,13 @@ func main() {
 			logf("typehttp %s -> typed %d characters", arg, len(strings.TrimSpace(string(b))))
 		case "run": // run CMD ARGS... : run a program and log its output (cmdkey, powershell)
 			c := exec.Command("cmd", "/c", arg)
+			c.SysProcAttr = noWindow
 			o, err := c.CombinedOutput()
 			logf("run %s -> %v %s", arg, err, strings.TrimSpace(string(o)))
 		case "killall":
-			exec.Command("taskkill", "/F", "/T", "/IM", arg).Run()
+			c := exec.Command("taskkill", "/F", "/T", "/IM", arg)
+			c.SysProcAttr = noWindow
+			c.Run()
 			logf("killall %s", arg)
 		case "frames":
 			p := strings.Fields(arg)

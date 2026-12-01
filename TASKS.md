@@ -196,4 +196,7 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 - [x] 70. 小方块里的 W 偏左：左边距 119、右边距 196.5（框宽 1561.57）。W 路径右移 38.7237，左右各 157.79。网页、Mac、Windows 三份 lockup SVG 逐字节一致。favicon 本来就居中，不动。回归测试：`qa/mac.spec.mjs` 量渲染出来的小方块，W 左右边距差不超过 1 px（2 倍采样）；修复前实测差 3。
   - Gemini 审查（agy，O70-r1）通过。
 - [ ] 71. `feedback.trefoilstudio.com` DNS 解析不到，线上 journey 页脚 2 项失败。用 gb-send 请 GB 查。
+  - GB 回复：权威 DNS 上是 NXDOMAIN，A 和 CNAME 记录都没有。trefoilstudio.com 本身正常。Gemini 总管核实了：反馈服务在 95.216.150.141 上运行，Caddy 也已配好；缺的是 Spaceship 里 `feedback` 那条 A 记录。要等哥或 GB 在 Spaceship 加上，加好后重跑 journey:live。
 - [ ] 72. 宣传片 v10：沿用 v9 剧本和节奏，按现在的 1.2 视觉重录房间画面，片尾换成 `Keep typing or lose every word.` 和 `writeitdown.app`，出宽幅和方幅两版。
+- [ ] 73. Windows Store 1.0（哥 2026-12-01 放行 vivobook-1）：在 vivobook-1 上用最新构建复跑拼音输入法和 `e2e.sh`；打无签名 Store MSIX；截 5 张 16:9 商店图；把 Windows 全流程截图做成画板给哥看。哥点头后，把 MSIX、截图和 LISTING.md 放到 GB 能拿到的路径，请 GB 替换 Submission 1 并提交认证。
+  - 拼音复跑第 1 次挂了 10 项：测试驱动 drv.exe 是控制台程序，Windows Terminal 给它开的窗口抢走了前台，按键都打进了驱动自己的控制台。已改：5 个脚本都把驱动编成无窗口程序；驱动再调起 cmd 或 taskkill 时也不开窗口。Gemini 审查 W73 第 1 轮打回（漏了这两个子进程），第 2 轮通过。第 2 次复跑，开头 4 项和点击拒绝都通过了，之后前台被一个外部窗口「gdlab source」抢走，测试停下，等哥关掉 gdlab。

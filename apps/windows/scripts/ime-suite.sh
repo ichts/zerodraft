@@ -17,7 +17,7 @@ SUITE_EXE='C:\wid\stage\wid-suite.exe'
 if [ -n "$WID_PREBUILT_EXE" ]; then SUITE_EXE=$WID_PREBUILT_EXE; else
   GOOS=windows GOARCH=amd64 go build -tags "widqa$TAGS" -ldflags "-H=windowsgui" -o ${TMPDIR:-/tmp}/wid-suite.exe ./cmd/wid
 fi
-GOOS=windows GOARCH=amd64 go build -o cmd/drv/drv.exe ./cmd/drv
+GOOS=windows GOARCH=amd64 go build -ldflags "-H=windowsgui" -o cmd/drv/drv.exe ./cmd/drv
 go build -o ${TMPDIR:-/tmp}/imecheck ./cmd/imecheck
 ssh $WIDHOST "if not exist C:\\wid\\stage mkdir C:\\wid\\stage" </dev/null >/dev/null 2>&1 || true
 [ -n "$WID_PREBUILT_EXE" ] || scp -q ${TMPDIR:-/tmp}/wid-suite.exe $WIDHOST:C:/wid/stage/wid-suite.exe

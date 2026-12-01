@@ -14,7 +14,7 @@ if [ -n "$WID_PREBUILT_EXE" ]; then PAIR_EXE=$WID_PREBUILT_EXE; else
   ssh $WIDHOST "if not exist C:\\wid\\stage mkdir C:\\wid\\stage" </dev/null >/dev/null 2>&1 || true
   scp -q ${TMPDIR:-/tmp}/wid-pair.exe $WIDHOST:C:/wid/stage/wid-pair.exe
 fi
-GOOS=windows GOARCH=amd64 go build -o cmd/drv/drv.exe ./cmd/drv
+GOOS=windows GOARCH=amd64 go build -ldflags "-H=windowsgui" -o cmd/drv/drv.exe ./cmd/drv
 python3 scripts/mkpair.py pair100 "$PAIR_EXE" > ${TMPDIR:-/tmp}/pair100.txt
 for attempt in 1 2 3; do
   scripts/run-drv.sh pair100 ${TMPDIR:-/tmp}/pair100.txt 200 >/dev/null || echo "driver run failed on attempt $attempt" >&2

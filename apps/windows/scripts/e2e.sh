@@ -17,7 +17,7 @@ W=$T/qa-$S
 BROWSER=${2:-1}
 NAME=e2e$S
 cd "$R"
-GOOS=windows GOARCH=amd64 go build -o cmd/drv/drv.exe ./cmd/drv
+GOOS=windows GOARCH=amd64 go build -ldflags "-H=windowsgui" -o cmd/drv/drv.exe ./cmd/drv
 if [ -n "$WID_PREBUILT_EXE" ]; then
   export WID_E2E_EXE=$WID_PREBUILT_EXE   # an exe already on the PC: Smart App Control there blocks a rebuilt one (see ime-suite.sh)
 elif [ -z "$WID_E2E_MSIX" ]; then

@@ -136,6 +136,8 @@ final class SessionViewController: NSViewController, NSTextViewDelegate {
     private static let roomInset: CGFloat = 22
     private static let footerHeight: CGFloat = 44
     private static let exitHintText = "Press Esc again to leave and delete the draft."
+    /// Nothing to lose (no words yet, or the draft already wiped): the second act still guards a slip, the words say only that (D-136).
+    private static let exitHintNothingText = "Press Esc again to leave."
     /// The first refused delete of a session says the rule once, centred just under the line being written, for two
     /// seconds (D-100 moves D-077's notice out of the footer). Later refusals only shake.
     private static let refusalNoticeText = "You can only add the next word."
@@ -884,6 +886,8 @@ final class SessionViewController: NSViewController, NSTextViewDelegate {
         // The warning numeral and the stopped group own the space under the line, so a note still showing steps aside.
         if phase != .idle, phase != .writing { endRefusalNotice(fade: false) }
         if phase == .failure, lastPhase != .failure {
+            // A confirmation armed just before the wipe must not keep saying the draft will be deleted (D-136).
+            if !exitHintLabel.isHidden { exitHintLabel.attributedStringValue = Self.exitHintString(Self.exitHintNothingText) }
             showCut()
             // The stopped sheet keeps the editor first responder so the first keystroke, including an
             // IME composition, restarts the room where it stopped; the writing layer itself is
@@ -1193,9 +1197,15 @@ final class SessionViewController: NSViewController, NSTextViewDelegate {
         return false
     }
 
+    private var hasWordsToLose: Bool {
+        engine.phase == .success || !engine.text.isEmpty || textView.hasMarkedText()
+    }
+
     private func showExitHint() {
+        let text = hasWordsToLose ? Self.exitHintText : Self.exitHintNothingText
+        exitHintLabel.attributedStringValue = Self.exitHintString(text)
         setExitHint(visible: true)
-        announce(Self.exitHintText)
+        announce(text)
         exitHintWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
@@ -1217,8 +1227,8 @@ final class SessionViewController: NSViewController, NSTextViewDelegate {
         if exitHintLabel.isHidden == visible { exitHintLabel.isHidden = !visible }
     }
 
-    private static func exitHintString() -> NSAttributedString {
-        quietRowText(exitHintText, color: FirstLineColors.paperInkNSColor, truncates: true, kernEm: 0)
+    private static func exitHintString(_ text: String = exitHintText) -> NSAttributedString {
+        quietRowText(text, color: FirstLineColors.paperInkNSColor, truncates: true, kernEm: 0)
     }
 
     /// The note sits on the paper under the live line and moves nothing: it is placed by the caret line's baseline

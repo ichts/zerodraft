@@ -241,7 +241,7 @@ func (r *Room) drawChrome(p *ui.Painter, pr ui.Rect, dark bool, quiet, ink ui.Co
 	top := base - sansAscent(13, 400)
 	// the status slot beside the exit link holds the armed exit confirmation, in ink (D-124)
 	if !r.exitHintOff.IsZero() {
-		h := r.shape(textSpec{s: tokens.StrExitHint, family: sans, size: 13, weight: 400})
+		h := r.shape(textSpec{s: r.exitHint(), family: sans, size: 13, weight: 400}) // true at every frame, a wipe included (D-136)
 		p.TextLayout(h, exX+exW+12, top, ink)
 	}
 	label := r.cornerLabel(failure, kept)

@@ -89,6 +89,7 @@ const (
 // Room strings, verbatim from the Mac room.
 const (
 	StrExitHint              = "Press Esc again to leave and delete the draft."
+	StrExitHintNothing       = "Press Esc again to leave."
 	StrStopped               = "You stopped."
 	StrDraftDeleted          = "Draft deleted."
 	StrBeginAgain            = "Begin again"

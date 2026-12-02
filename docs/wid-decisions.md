@@ -2950,3 +2950,20 @@ first-screen position, the ink, the underline and the absence of a pill all stay
 - Tests: `qa/mac.spec.mjs` (the facts, the cut sections, the links, the archive row, the head on the card's edge),
   `qa/checkout.spec.mjs` (the refund window stays whole), `journey/journey.mjs` (the install link).
 - Supersedes: D-060's deck, D-107's two step cards, D-081's archive sentence about self-updating.
+
+## D-136: the exit confirmation says only what is true
+
+- Date: 2026-12-02. The 1.2 acceptance panel found the stopped screen's first Escape saying `Press Esc again to leave
+  and delete the draft.` after the draft was already deleted. Captain: the second act stays, it guards a slip; the
+  sentence must be true.
+- Decision: leaving still takes two acts in every phase. The first act's sentence names what leaving loses: with words
+  on the paper (or composing) or a kept text, `Press Esc again to leave and delete the draft.` (touch: `Tap EXIT again to
+  leave and delete the draft.`); in an empty room before the first word, or after a wipe, `Press Esc again to leave.`
+  (touch: `Tap EXIT again to leave.`). The footer row keeps its reserved width for the longer sentence.
+- Surfaces: the web room (`room.js`), the Mac room (`SessionViewController`, shipped with 1.2.1), the Windows room
+  (`StrExitHintNothing`, generated from the Mac source).
+- Tests: `qa/phase4.spec.mjs` (the three states; the wipe-screen and empty-room exit checks now expect the short
+  sentence), `RoundThreeTests.exitHintSaysWhatLeavingLoses`, `TestExitConfirmationSaysWhatLeavingLoses`, and the
+  real-window `qa-window.sh` and `dmg-journey.sh`, which now name the sentence each exit expects.
+- Supersedes: the single exit sentence of D-061, D-067 and the Mac case 26 in the states with nothing to lose; the two
+  acts stand.

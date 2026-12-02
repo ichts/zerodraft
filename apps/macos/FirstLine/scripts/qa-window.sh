@@ -63,7 +63,9 @@ PY
   codesign --force --sign - "$qa_app"
   bin="$qa_app/Contents/MacOS/WriteItDown"
 
-cua() { cua-driver call "$1" "$2"; }
+# cua-driver 0.68 keeps snapshots (and so element tokens) per named session; one label for the whole run.
+cua_session="wid-qa-$$"
+cua() { cua-driver call "$1" "$(jq -c --arg s "$cua_session" '. + {session: $s}' <<<"$2")"; }
 
 launch_app() {
   CFFIXED_USER_HOME="$qa_home" "$bin" >>"$output/app.log" 2>&1 &
@@ -103,7 +105,7 @@ record_geometry() { # record_geometry <stage> <json-object>
   jq -cn --arg stage "$1" --argjson g "$2" '{stage: $stage, geometry: $g}' >>"$output/geometry.jsonl"
 }
 
-# cua-driver 0.28 lists only actionable rows in `elements`, so static text (the count prompt, the numeral, the
+# cua-driver lists only actionable rows in `elements` (0.68 sends them only with tree_format "both"), so static text (the count prompt, the numeral, the
 # captions) has no frame here. The real window proves each one is on screen and records the frames it does expose;
 # the exact placements are measured in the deterministic suite, named per check.
 geometry_text() { # geometry_text <snapshot> <stage> <text>...
@@ -123,7 +125,7 @@ assert_room_geometry() { geometry_text "$1" room 'Type to begin'; }
 assert_warn_geometry() { geometry_text "$1" warn 'Keep typing or the draft is deleted.'; }
 
 # The confirmation, Esc to exit and the count on one baseline: RoundThreeTests.exitHintSharesTheExitRowBaselineAndTypeStyle.
-assert_exit_row_geometry() { geometry_text "$1" exit-row 'Press Esc again to leave and delete the draft.'; }
+assert_exit_row_geometry() { geometry_text "$1" exit-row "$2"; }
 
 # The daemon reports actionable elements separately from static AX tree text.
 normalize() {
@@ -142,7 +144,7 @@ snap() { # snap <name> [query]
   local name="$1" query="${2:-}" file args json
   snap_n=$((snap_n + 1))
   file="$output/$(printf '%02d' "$snap_n")-$name"
-  args="{\"pid\":$pid,\"window_id\":$window_id,\"screenshot_out_file\":\"$file.png\""
+  args="{\"pid\":$pid,\"window_id\":$window_id,\"tree_format\":\"both\",\"screenshot_out_file\":\"$file.png\""
   if [[ -n "$query" ]]; then args="$args,\"query\":\"$query\""; fi
   args="$args}"
   json="$(cua get_window_state "$args" | normalize)"
@@ -158,7 +160,7 @@ poll() { # poll <name> [label]
   local name="$1" file json
   snap_n=$((snap_n + 1))
   file="$output/$(printf '%02d' "$snap_n")-$name"
-  json="$(cua get_window_state "{\"pid\":$pid,\"window_id\":$window_id,\"include_screenshot\":false}" | normalize)"
+  json="$(cua get_window_state "{\"pid\":$pid,\"window_id\":$window_id,\"tree_format\":\"both\",\"include_screenshot\":false}" | normalize)"
   printf '%s\n' "$json" | tee "$file.json" >"$output/last-poll.json"
   ta_token="$(jq -r '[.elements[] | select(.role == "AXTextArea")][0].element_token // empty' "$output/last-poll.json")"
 }
@@ -194,25 +196,29 @@ type_text() {
   done
 }
 
-assert_exit_hint() { # first Escape/click must arm the inline confirmation, not leave
+# The first Escape/click must arm the inline confirmation, not leave. It names what leaving loses (D-136): the draft
+# while one is on the paper, nothing in an empty or wiped room.
+EXIT_LOSES='Press Esc again to leave and delete the draft.'
+EXIT_NOTHING='Press Esc again to leave.'
+assert_exit_hint() { # assert_exit_hint <expected confirmation>
   poll exit-hint
-  assert_text "$output/last-poll.json" 'Press Esc again to leave and delete the draft.'
-  assert_exit_row_geometry "$output/last-poll.json"
+  assert_text "$output/last-poll.json" "$1"
+  assert_exit_row_geometry "$output/last-poll.json" "$1"
 }
 
-exit_room_by_key() {
+exit_room_by_key() { # exit_room_by_key <expected confirmation>
   press escape
-  assert_exit_hint
+  assert_exit_hint "$1"
   press escape
 }
 
-exit_room_by_click() {
+exit_room_by_click() { # exit_room_by_click <expected confirmation>
   local token
   poll exit-before-click
   token="$(token_of "$output/last-poll.json" button 'Esc to exit')"
   [[ -n "$token" ]] || fail 'no Esc to exit button in the room'
   cua click "{\"pid\":$pid,\"element_token\":\"$token\"}" >/dev/null
-  assert_exit_hint
+  assert_exit_hint "$1"
   token="$(token_of "$output/last-poll.json" button 'Esc to exit')"
   [[ -n "$token" ]] || fail 'no Esc to exit button after the exit hint'
   cua click "{\"pid\":$pid,\"element_token\":\"$token\"}" >/dev/null
@@ -296,7 +302,7 @@ check_warn_recovery_wipe() {
   absent_text "$wiped" 'DRAFT DELETED AT'
   absent_text "$wiped" '1:00'
   [[ "$(draft_value "$wiped")" == '' ]] || fail "$tier wipe retained editor text"
-  exit_room_by_key
+  exit_room_by_key "$EXIT_NOTHING"
   snap "$tier-exit" >"$output/$tier-exit.json"
 }
 
@@ -305,7 +311,7 @@ snap fresh-trial >"$output/fresh-trial.json"
 assert_text "$output/fresh-trial.json" '3 free sessions left.'
 enter_room "$output/fresh-trial.json"
 snap empty-trial >"$output/empty-trial.json"
-exit_room_by_key
+exit_room_by_key "$EXIT_NOTHING"
 snap unspent-trial >"$output/unspent-trial.json"
 assert_text "$output/unspent-trial.json" '3 free sessions left.'
 for used in 1 2 3; do
@@ -326,7 +332,7 @@ for used in 1 2 3; do
     snap trial-exhausted-input >"$output/trial-exhausted-input.json"
     assert_text "$output/trial-exhausted-input.json" 'Activate Write It Down'
   else
-    exit_room_by_click
+    exit_room_by_click "$EXIT_LOSES"
     snap "trial-$used-exit" >"$output/trial-exit.json"
     assert_text "$output/trial-exit.json" "$((3 - used)) free session$([[ $used == 1 ]] && echo s) left."
   fi
@@ -427,7 +433,7 @@ snap activated-room >"$output/activated-room.json"
 press a
 snap paid-input >"$output/paid-input.json"
 [[ "$(draft_value "$output/paid-input.json")" == a ]] || fail 'activated input was blocked'
-exit_room_by_key
+exit_room_by_key "$EXIT_LOSES"
 
 ### 3. Restart offline, then with an explicit refund response.
 for mode in offline refunded; do

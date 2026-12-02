@@ -2,6 +2,16 @@
 
 Use the batch-specific window checks in `WRITEITDOWN_PLAN.md` for current acceptance. The checklist below records the historical Zero Draft baseline and is not a release gate; dated records follow it.
 
+## 2026-12-02: Real-window QA for D-136 (the exit confirmation says only what is true), cua-driver 0.68.0
+
+- `scripts/qa-window.sh` on an ad-hoc package of main (`WID_APP_OUTPUT` under the project's scratch directory), on the Mac
+  mini, system appearance dark: **QA PASS, 165 stages**. Measured silence: standard warn 5.590 s / wipe 8.356 s,
+  strict 2.383 s / 5.140 s, relaxed 8.850 s / 12.518 s.
+- The exit confirmation, read from the AX tree: the empty trial room and the wiped room show `Press Esc again to leave.`;
+  a room with typed input shows `Press Esc again to leave and delete the draft.`
+- Rig: cua-driver had moved from 0.28 to 0.68. `get_window_state` now returns the element list only with `tree_format`
+  `both`, and element tokens live in a named session, so the scripts pass one session label on every call.
+
 ## 2026-11-29: Recorded DMG acceptance of Write-It-Down-1.2.dmg (build 3): accepted
 
 - `scripts/vm-journey.sh dist/Write-It-Down-1.2.dmg` on the Mac mini's Tart guest (macOS 26.6.2, VirtualMac2,1,

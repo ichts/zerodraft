@@ -294,12 +294,20 @@ func (r *Room) ConfirmClose() bool {
 	return false
 }
 
+// exitHint says what leaving loses: the draft while one is on the paper or kept, nothing in an empty or wiped room (D-136).
+func (r *Room) exitHint() string {
+	if r.eng.Phase == session.Success || r.ed.Text() != "" || r.ed.Composing() {
+		return tokens.StrExitHint
+	}
+	return tokens.StrExitHintNothing
+}
+
 func (r *Room) armExit() {
 	now := r.now()
 	r.exitArmedAt = now
 	r.exitHintOff = now.Add(tokens.ExitWindowSeconds * time.Second)
 	sound.Play(sound.Open)
-	r.announce = append(r.announce, tokens.StrExitHint)
+	r.announce = append(r.announce, r.exitHint())
 	r.logf("EXIT armed")
 	r.invalidate()
 }

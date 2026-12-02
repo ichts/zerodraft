@@ -16,6 +16,9 @@ const EXIT_HINT = {
 };
 const touchInput = page => page.evaluate(() => matchMedia('(hover: none), (any-pointer: coarse)').matches);
 const exitHintFor = async page => ((await touchInput(page)) ? EXIT_HINT.touch : EXIT_HINT.keyboard);
+// With nothing to lose (no words yet, or the draft already wiped) the confirmation says only the fact (D-136).
+const EXIT_HINT_NOTHING = { keyboard: 'Press Esc again to leave.', touch: 'Tap EXIT again to leave.' };
+const exitHintNothingFor = async page => ((await touchInput(page)) ? EXIT_HINT_NOTHING.touch : EXIT_HINT_NOTHING.keyboard);
 const SILENT_END = TIMELINE.typeEnd + 5000;
 const WARN_END = SILENT_END + 3000;
 const CUT_END = WARN_END + 200;
@@ -744,11 +747,42 @@ test('native zen input, deny, IME paths, warning, recovery and wipe', async ({ p
   await assertRoom(page);
   await capture(page, info, 'wipe-report');
   await page.locator('#exit').click();
-  await expect(page.locator('#exit-hint')).toHaveText(await exitHintFor(page));
+  // D-136: the draft is already gone, so the confirmation no longer says leaving deletes it.
+  await expect(page.locator('#exit-hint')).toHaveText(await exitHintNothingFor(page));
   await expect(page.locator('#room')).toBeVisible();
   await page.locator('#exit').click();
   await expect(page.locator('#landing .cta a[href="#trial"]')).toBeFocused();
   await capture(page, info, 'exit');
+});
+
+test('the exit confirmation says what leaving loses: nothing before the first word, the draft while it lives, the kept text (D-136)', async ({ page }) => {
+  await enter(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#exit-hint'), 'no words yet').toHaveText(await exitHintNothingFor(page));
+  await page.keyboard.insertText('Words to lose.');
+  await expect(page.locator('#exit-hint')).toHaveText('');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#exit-hint'), 'a live draft').toHaveText(await exitHintFor(page));
+  await page.keyboard.insertText(' ');
+  for (let second = 0; second < 60; second += 3) {
+    await page.clock.fastForward(3000);
+    await page.keyboard.insertText('More. ');
+  }
+  await page.clock.fastForward(3000);
+  await expect(page.locator('#room')).toHaveAttribute('data-phase', 'kept');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#exit-hint'), 'the kept text is lost on leaving').toHaveText(await exitHintFor(page));
+});
+
+test('a confirmation armed just before the wipe turns to the short sentence when the draft goes (D-136)', async ({ page }) => {
+  await enter(page);
+  await page.keyboard.insertText('Words to lose.');
+  await page.clock.fastForward(7000);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#exit-hint')).toHaveText(await exitHintFor(page));
+  await page.clock.fastForward(1300);
+  await expect(page.locator('#room')).toHaveAttribute('data-phase', 'wipe');
+  await expect(page.locator('#exit-hint'), 'nothing is left to delete').toHaveText(await exitHintNothingFor(page));
 });
 
 test('exit needs two acts, inks the inline confirmation on the footer row, and typing cancels it', async ({ page }, info) => {
@@ -1671,7 +1705,7 @@ test.describe('a landscape phone', () => {
       await page.clock.runFor(50);
     };
     await tap('#exit');
-    await expect(page.locator('#exit-hint')).toHaveText(EXIT_HINT.touch);
+    await expect(page.locator('#exit-hint'), 'an empty room has nothing to lose (D-136)').toHaveText(EXIT_HINT_NOTHING.touch);
     await expect(page.locator('#room')).toBeVisible();
     await tap('#exit');
     await expect(page.locator('#room')).toBeHidden();
@@ -1688,7 +1722,7 @@ test.describe('a wide fine pointer', () => {
     await expect(editor(page)).toBeFocused();
     await expect(page.locator('#exit')).toHaveText('Esc to exit');
     await page.locator('#exit').click();
-    await expect(page.locator('#exit-hint')).toHaveText(EXIT_HINT.keyboard);
+    await expect(page.locator('#exit-hint'), 'an empty room has nothing to lose (D-136)').toHaveText(EXIT_HINT_NOTHING.keyboard);
     await expect(page.locator('#room')).toBeVisible();
     await page.locator('#exit').click();
     await expect(page.locator('#room')).toBeHidden();

@@ -87,6 +87,7 @@ const (
 # strings
 strings = {
  'ExitHint': s1(r'exitHintText = "([^"]+)"', svc),
+ 'ExitHintNothing': s1(r'exitHintNothingText = "([^"]+)"', svc),
  'Stopped': 'You stopped.',  # failureHeadlineLabel.stringValue
  'DraftDeleted': s1(r'"(Draft deleted\.)"', svc),
  'BeginAgain': s1(r'title: "(Begin again)"', svc),

@@ -678,3 +678,52 @@ func TestTheArmedExitConfirmationIsInk(t *testing.T) {
 		t.Fatalf("the exit confirmation draws %d red pixels; it is ink (D-124)", reds)
 	}
 }
+
+// D-136: the confirmation says what leaving loses. Nothing before the first word and nothing after the wipe; the
+// draft while it lives and on the kept screen. The second act stays in every case, against a slip.
+func TestExitConfirmationSaysWhatLeavingLoses(t *testing.T) {
+	armed := func(g *rig) string {
+		g.tt.Key(0, ui.KeyEscape)
+		g.tt.Frame()
+		if g.quit {
+			t.Fatal("one Esc must only arm the confirmation")
+		}
+		last := g.r.exitHint() // the sentence the footer paints while armed
+		g.tt.Advance(2500 * time.Millisecond)
+		g.tt.Frame()
+		return last
+	}
+	g := newRig(t, 1040, 620)
+	if got := armed(g); got != tokens.StrExitHintNothing {
+		t.Fatalf("empty room: %q", got)
+	}
+	g.tt.Type("hi")
+	if got := armed(g); got != tokens.StrExitHint {
+		t.Fatalf("live draft: %q", got)
+	}
+	g.tt.Advance(9 * time.Second)
+	g.tt.Frame()
+	if g.r.Engine().Phase != session.Failure {
+		t.Fatalf("want failure, got %v", g.r.Engine().Phase)
+	}
+	if got := armed(g); got != tokens.StrExitHintNothing {
+		t.Fatalf("wiped room: %q", got)
+	}
+	// armed a moment before the wipe: the footer turns to the short sentence when the draft goes
+	g2 := newRig(t, 1040, 620)
+	g2.tt.Type("hi")
+	g2.tt.Advance(7 * time.Second)
+	g2.tt.Key(0, ui.KeyEscape)
+	g2.tt.Advance(1500 * time.Millisecond)
+	g2.tt.Frame()
+	if g2.r.Engine().Phase != session.Failure || g2.r.exitHintOff.IsZero() {
+		t.Fatalf("want an armed confirmation over the wipe, phase %v", g2.r.Engine().Phase)
+	}
+	if got := g2.r.exitHint(); got != tokens.StrExitHintNothing {
+		t.Fatalf("armed over the wipe: %q", got)
+	}
+	k := keptRig(t)
+	if got := armed(k); got != tokens.StrExitHint {
+		t.Fatalf("kept screen: %q", got)
+	}
+}

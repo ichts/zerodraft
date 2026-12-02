@@ -23,6 +23,8 @@ const EXIT_HINT = {
   keyboard: 'Press Esc again to leave and delete the draft.',
   touch: 'Tap EXIT again to leave and delete the draft.'
 };
+// Nothing to lose (no words yet, or the draft already wiped): the second act still guards a slip, the words say only that (D-136).
+const EXIT_HINT_NOTHING = { keyboard: 'Press Esc again to leave.', touch: 'Tap EXIT again to leave.' };
 const WARNING = 'Keep typing or the draft is deleted.';
 // The first refused delete of a session names the rule once, centred just under the line being written,
 // for two seconds (D-100 moves D-077's notice out of the footer); later refusals only shake.
@@ -30,7 +32,11 @@ const REFUSAL = 'You can only add the next word.';
 const REFUSAL_MS = 2000;
 // The note's baseline sits this far under the live line's baseline, the same on the Mac and Windows rooms.
 const REFUSAL_BELOW = 34;
-const hintFor = () => (touchInput.matches ? EXIT_HINT.touch : EXIT_HINT.keyboard);
+const hasWordsToLose = () => state.phase === 'kept' || (state.phase !== 'wipe' && Boolean(editor.value));
+const hintFor = () => {
+  const hints = hasWordsToLose() ? EXIT_HINT : EXIT_HINT_NOTHING;
+  return touchInput.matches ? hints.touch : hints.keyboard;
+};
 let state = fresh();
 let compositionBase = null;
 let copyGeneration = 0;
@@ -162,6 +168,8 @@ function fitEditor({ animate = false } = {}) {
 function render(now = performance.now()) {
   const previous = room.dataset.phase;
   room.dataset.phase = state.phase;
+  // A confirmation armed just before the wipe must not keep saying the draft will be deleted (D-136).
+  if (exitArmedAt !== null && previous !== state.phase) hintSlot.textContent = hintFor();
   if (previous !== state.phase) slot.invalidate();
   // A session that ends (wipe or kept) is spent and takes its note with it; the next one earns its own.
   if (previous !== state.phase && (state.phase === 'wipe' || state.phase === 'kept')) refusalNoticed = false;
@@ -283,10 +291,9 @@ function clearExitHint() {
 // The control and its confirmation wear this input's wording. The confirmation's reserved footer
 // row is measured from data-hint, so it follows the copy instead of assuming the desktop one.
 function syncExitCopy() {
-  const hint = hintFor();
   $('exit').textContent = touchInput.matches ? EXIT_LABEL.touch : EXIT_LABEL.keyboard;
-  hintSlot.dataset.hint = hint;
-  if (exitArmedAt !== null) hintSlot.textContent = hint;
+  hintSlot.dataset.hint = touchInput.matches ? EXIT_HINT.touch : EXIT_HINT.keyboard; // the row is reserved for the longer sentence
+  if (exitArmedAt !== null) hintSlot.textContent = hintFor();
 }
 
 // Escape, EXIT and the brand are one act, and it takes two of them: the first arms the inline
@@ -494,7 +501,7 @@ for (const entry of document.querySelectorAll('#landing a[href="#trial"]')) {
 function backOut() {
   const leaving = location.hash !== '#trial' && !room.hidden;
   const armed = exitArmedAt !== null && performance.now() - exitArmedAt <= CONFIRM_MS;
-  if (leaving && !armed && (editor.value || state.phase === 'kept')) {
+  if (leaving && !armed && hasWordsToLose()) {
     history.pushState(null, '', '#trial');
     requestExit();
     return;

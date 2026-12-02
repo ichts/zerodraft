@@ -798,11 +798,46 @@ struct RoundThreeTests {
         window.orderOut(nil)
     }
 
+    /// D-136: the confirmation says what leaving loses. Nothing before the first word and nothing after the wipe;
+    /// the draft while it lives. The second act stays in every case, against a slip.
+    @Test func exitHintSaysWhatLeavingLoses() throws {
+        let now = MutableRoundClock(0)
+        let engine = SessionEngine(now: { now.now })
+        let state = licensedTestState(sessionEngine: engine,
+                                      settingsStore: SettingsStore(configDirectory: tempRoot()),
+                                      installIDStore: InstallIDStore(configDirectory: tempRoot()))
+        state.startSession(duration: 60)
+        let room = SessionViewController(appState: state)
+        let window = makeWindow(room)
+        let editor = try #require(descendants(of: room.view, of: AppendOnlyTextView.self).first)
+        func shownHint() -> String? {
+            descendants(of: room.view, of: NSTextField.self).first { !$0.isHidden && $0.stringValue.hasPrefix("Press Esc again") }?.stringValue
+        }
+        room.exitConfirmation = ExitConfirmation(window: 60)
+        room.requestExit()
+        #expect(shownHint() == "Press Esc again to leave.", "no words yet")
+        editor.insertText("abc", replacementRange: NSRange(location: NSNotFound, length: 0))
+        room.exitConfirmation = ExitConfirmation(window: 60)
+        room.requestExit()
+        #expect(shownHint() == "Press Esc again to leave and delete the draft.", "a live draft")
+        now.now = 9
+        room.tick()
+        #expect(engine.phase == .failure)
+        #expect(shownHint() == "Press Esc again to leave.", "armed before the wipe, the sentence turns when the draft goes")
+        room.exitConfirmation = ExitConfirmation(window: 60)
+        room.requestExit()
+        #expect(shownHint() == "Press Esc again to leave.", "the draft is already deleted")
+        window.orderOut(nil)
+    }
+
     @Test func exitHintSharesTheExitRowBaselineAndTypeStyle() throws {
         let state = licensedTestState()
         state.startSession()
         let room = SessionViewController(appState: state)
         let window = makeWindow(room)
+        // A word first: the longer confirmation, with a draft to lose, is the one the row must hold (D-136).
+        try #require(descendants(of: room.view, of: AppendOnlyTextView.self).first)
+            .insertText("two words", replacementRange: NSRange(location: NSNotFound, length: 0))
         room.exitConfirmation = ExitConfirmation(window: 60)
         room.requestExit()
         room.view.layoutSubtreeIfNeeded()

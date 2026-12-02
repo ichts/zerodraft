@@ -115,7 +115,9 @@ hdiutil detach "$mnt" -quiet -force 2>/dev/null; mnt=''
 # 4. Real-window first launch and the 3 free sessions, through cua-driver.
 bash "$(dirname "$0")/cua-ready.sh" || { bad 'cua-driver is not ready (scripts/cua-ready.sh)'; exit 1; }
 home="$work/home"; mkdir -p "$home"
-cua() { cua-driver call "$1" "$2"; }
+# cua-driver 0.68 keeps snapshots (and so element tokens) per named session; one label for the whole run.
+cua_session="wid-qa-$$"
+cua() { cua-driver call "$1" "$(jq -c --arg s "$cua_session" '. + {session: $s}' <<<"$2")"; }
 CFFIXED_USER_HOME="$home" "$app/Contents/MacOS/WriteItDown" >>"$out/app.log" 2>&1 & pid=$!
 window_id=''
 for _ in {1..40}; do
@@ -128,7 +130,7 @@ done
 n=0; snapf=''
 snap() { # snap <name> -> $snapf
   n=$((n + 1)); snapf="$out/$(printf '%02d' "$n")-$1.json"
-  cua get_window_state "{\"pid\":$pid,\"window_id\":$window_id,\"screenshot_out_file\":\"${snapf%.json}.png\"}" \
+  cua get_window_state "{\"pid\":$pid,\"window_id\":$window_id,\"tree_format\":\"both\",\"screenshot_out_file\":\"${snapf%.json}.png\"}" \
     | jq '{elements: (.structuredContent.elements // .elements), md: (.structuredContent.tree_markdown // .tree_markdown)}' >"$snapf"
 }
 has() { jq -e --arg t "$1" '.md | contains($t)' >/dev/null "$snapf"; }
@@ -136,9 +138,9 @@ token() { jq -r --arg r "$1" --arg l "$2" '[.elements[] | select((.role|ascii_do
 wait_has() { local i; for i in {1..40}; do snap "$1"; has "$2" && return 0; sleep 0.5; done; return 1; }
 key() { local t; t="$(jq -r '[.elements[] | select(.role == "AXTextArea")][0].element_token // empty' "$snapf")"
   cua press_key "{\"pid\":$pid,\"window_id\":$window_id,\"element_token\":\"$t\",\"key\":\"$1\"}" >/dev/null; }
-exit_room() {
+exit_room() { # exit_room <expected confirmation>: it names what leaving loses (D-136)
   key escape
-  wait_has exit-hint 'Press Esc again to leave and delete the draft.' || { bad 'first Escape did not show the exit hint'; exit 1; }
+  wait_has exit-hint "$1" || { bad 'first Escape did not show the exit hint'; exit 1; }
   key escape
 }
 type_text() {
@@ -209,7 +211,8 @@ for used in 1 2 3; do
       || { bad 'session 3 restart affordance missing or failed'; exit 1; }
   fi
   if [[ "$used" -lt 3 ]]; then
-    exit_room || { bad "session $used exit failed"; exit 1; }
+    if [[ "$used" -eq 2 ]]; then hint='Press Esc again to leave.'; else hint='Press Esc again to leave and delete the draft.'; fi
+    exit_room "$hint" || { bad "session $used exit failed"; exit 1; }
   fi
   left=$((3 - used))
   if [[ "$left" -gt 0 ]]; then

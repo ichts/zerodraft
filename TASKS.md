@@ -156,7 +156,7 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 ### L. 1.2 发布验收评审提出的改进（下一版 1.2.1，未开始）
 
 六个视角评审给出 16 个 major，均不挡 1.2 发版，按重复次数排序：
-- 停止屏（草稿已删）按 Esc 仍提示「再按一次会删掉草稿」：文案不符合事实，也违反 D-118 / Q-42（无可失去时不二次确认）。rams、norman、kare、matas 都提到。
+- [x] 停止屏（草稿已删）按 Esc 仍提示「再按一次会删掉草稿」，说的不是事实。哥 2026-12-02 裁定：二次确认保留，用来防误触；但只说实话。有草稿或保留稿时说 `Press Esc again to leave and delete the draft.`；空房间或已删时说 `Press Esc again to leave.`。网页、Mac、Windows 三端同改，记入 D-136；Mac 随 1.2.1 发布。
 - 授权码输入框：输入后文字失去内边距、贴在左上角；用的是系统蓝色焦点环。kare、matas、rams、spiekermann、vignelli 都提到。
 - 激活成功卡片：顶部有一条多余的横线；它是第二个「前门」，没有 W 标、多一行状态说明。rams、vignelli、kare 都提到。
 - 房间刚打开时纸还在长大、角落元素还在淡入，但光标已经可用（matas）。
@@ -169,7 +169,7 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 - [x] 58. 用 gb-send 问 GB：Submission 1（2026-11-05）的状态和回执，以及能否直接建 Submission 2。
   - GB 回复（基建群 seq 324/325）：Submission 1 已撤回到 In draft，各项为 Complete；准备好新 MSIX、截图和 LISTING.md 放到 GB 可达路径，即可替换并提交认证，不必新建 Submission 2。
 - [x] 59. Store 列表资料 `apps/windows/packaging/LISTING.md`：标题、简短描述、完整描述（首段披露方案 A）、隐私政策 URL、IARC 参考、真实的 runFullTrust 说明（草稿只在内存里；只存本地设置，授权存在 Windows 凭据管理器）、给认证人员的测试说明。
-- [ ] 60. vivobook-1 实机验收：Smart App Control 实测已关闭（`VerifiedAndReputablePolicyState=0`）。跑 `capture.sh` 和 `ime-suite.sh`，证据放在项目内、用完删除；打 `package-msix.sh store` 无签名包；出 4 到 5 张 16:9（不小于 1366x768）的 Calm 新界面截图。
+- [x] 60. vivobook-1 实机验收：Smart App Control 实测已关闭（`VerifiedAndReputablePolicyState=0`）。跑 `capture.sh` 和 `ime-suite.sh`，证据放在项目内、用完删除；打 `package-msix.sh store` 无签名包；出 4 到 5 张 16:9（不小于 1366x768）的 Calm 新界面截图。
   - 进度（2026-11-30）：`capture.sh` 实机测量在 100% 下 33/33 通过；150% 下 32/33，「停止屏整组中点」偏低 5.7 DIP，原因是这条检查拿标题墨迹当组的上沿，100% 下也偏 5 DIP，属于检查本身粗糙。刻意改坏的 anchor35 构建按预期判失败。微软拼音 10/11 通过，唯一失败的 click_denied 是脚本用了屏幕绝对坐标，已改成窗口内坐标；复跑时 vivobook-1 的前台是别人的「gdlab doc」，按键可能打进了那个文档，所以中止了实机输入，复跑待机器空闲。
   - 测量脚本已跟上 D-124/D-130/D-131（纯色纸、灰洗染、暖朱砂红、墨色退出确认、按 D-088 的整行淡出、按基线定位行）。`compare_mac.py` 的 Mac 对比还没改：Mac 房间是纸铺满窗口，没有页面色边框，脚本定位不到窗口。临时文件改为跟随 `TMPDIR`。
   - 还没做：`package-msix.sh store` 打包、Store 截图、e2e。
@@ -215,3 +215,7 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
     - 无签名 MSIX 按最终源码重打，sha256 7b94f800…873e。
     - 画板 `windows-flow` 等哥看。
 - [ ] 74. 下载页精简（哥：「太多字了，基于我们的世界观赶紧改」，2026-12-02）：只留标题、一张卡、一行链接，记入 D-135。改完的截图做了画板 `download-v2`。Gemini 审查 D135 第 1 轮通过（5 处断言变更逐条核过，没有放水）。等哥点头、CI 绿后上线。
+- [x] 75. 哥认可 Thinker 提炼的「世界观、本体论、价值取向」（2026-12-02），写进 `VISION.md`；Zero Draft 的旧内容标为档案。
+- [x] 76. 退出确认只说事实（D-136），三端都改：网页 room.js、Mac SessionViewController、Windows room（字符串从 Mac 源码生成）。每端都先写测试，确认修复前失败、修复后通过。Mac 真窗口 QA 165 个阶段全过。修 QA 脚本时发现 cua-driver 已从 0.28 升到 0.68，适配了两处：get_window_state 要加 `tree_format: both` 才返回元素列表；元素 token 按 session 保存，每次调用都要带同一个 session 名。
+  - Gemini 审查 E136 第 1 轮打回 3 处，都已改：VISION 里「离开不拦」不是事实；确认在清空前刚弹出时，清空后仍挂着旧句子（三端都有这个问题）；VM 验收脚本漏改。第 2 轮通过。
+- [ ] 77. 写完保留页按本体论重做：先出 2 到 3 套版式上画板，浅色深色、电脑手机都有，哥选定后再改三端，并重录宣传片 v10 最后 6 秒。

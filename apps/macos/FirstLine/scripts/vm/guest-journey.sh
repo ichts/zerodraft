@@ -384,7 +384,9 @@ for used in 1 2 3; do
   fi
   if [[ "$used" -lt 3 ]]; then
     "$rig" key --name escape >/dev/null
-    wait_re 'Press Esc again to leave and delete the draft\.' 10 \
+    # D-136: session 2 leaves the wiped room, where nothing is left to delete.
+    if [[ "$used" -eq 2 ]]; then hint='Press Esc again to leave\.'; else hint='Press Esc again to leave and delete the draft\.'; fi
+    wait_re "$hint" 10 \
       && pass "session $used: the two-act exit showed its confirmation" \
       || { bad "session $used: the first Escape did not ask for confirmation"; exit 1; }
     snap "session-$used-exit-hint"

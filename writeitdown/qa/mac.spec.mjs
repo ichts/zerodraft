@@ -692,12 +692,11 @@ test('landing sections: heading tree, Mac facts, FAQ matches its schema, the doo
   await expect(page.locator('#editor')).toBeFocused();
 });
 
-test('download page states the trial, the DMG, requirements and the signer, and no checksum (D-128)', async ({ page }, info) => {
+test('download page states the trial, the DMG and the requirements in one row each, with no checksum (D-128, D-135)', async ({ page }, info) => {
   await page.goto('download/');
   const main = page.locator('main');
-  await expect(page.locator('#requirements')).toContainText('3 free sessions');
-  await expect(page.locator('#requirements')).toContainText('$4.99 once');
-  await expect(page.locator('#requirements')).toContainText('2 computers, 14-day refund');
+  const facts = await page.locator('#requirements li').allInnerTexts();
+  expect(facts, 'three facts, each said once').toEqual(['macOS 14 or later', '3 free sessions, then $4.99 once', '2 computers, 14-day refund']);
   const dmg = page.locator('[data-launch="dmg"]');
   await expect(dmg).toHaveText('Download free trial for Mac');
   await expect(dmg).toHaveAttribute('href', dmgURL);
@@ -705,24 +704,19 @@ test('download page states the trial, the DMG, requirements and the signer, and 
   await expect(main).not.toContainText('SHA-256');
   await expect(main).not.toContainText('shasum');
   await expect(page.locator('[data-copy]')).toHaveCount(0);
-  await expect(page.locator('#requirements')).toContainText('macOS 14 Sonoma or later');
-  await expect(page.locator('#requirements')).toContainText('One universal app for Apple silicon and Intel Macs.');
-  await expect(main).toContainText('Ziying WANG (Developer ID)');
-  await expect(main).toContainText('Free updates included.');
+  // D-135: no deck, no Install or Activate cards; the guide is one link to mac.html, which now names the signer.
+  await expect(page.locator('.dlhead p, .steps3, #install, #trial')).toHaveCount(0);
+  await expect(page.locator('.dl-alt a[href="../mac.html#install"]')).toHaveText('Install and activate');
+  await expect(page.locator('.dl-alt a[href="../index.html#trial"]')).toHaveText('Try it in your browser');
   await expect(page.locator('a[href*="checkout"]')).toHaveCount(0);
   await expect(page.locator('main a[href="../buy.html"]').first()).toBeVisible();
   await expect(page.locator('h1')).toHaveCount(1);
-  for (const id of ['install', 'trial']) await expect(page.locator(`#${id} h2`)).toBeVisible();
-  // The facts rows state the trial, the price, the seats and the refund once. The Activate card
-  // keeps the one thing they do not say, how to activate, and the Refunds card is gone (finding 11).
-  await expect(page.locator('#refunds')).toHaveCount(0);
-  await expect(page.locator('#trial')).not.toContainText('3 free sessions');
-  await expect(page.locator('#trial')).not.toContainText('$4.99');
-  await expect(page.locator('#trial')).not.toContainText('14 days');
-  await expect(page.locator('#trial a[href="../buy.html"]')).toHaveText('Buy a license');
   await expect(page.locator('.dl-page [data-theme-toggle]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   await page.screenshot({ path: info.outputPath('download.png'), fullPage: true });
+  await page.goto('mac.html');
+  await expect(page.locator('#install ~ p').first()).toContainText('Open the disk image');
+  await expect(page.locator('main')).toContainText('Ziying WANG (Developer ID)');
 });
 
 // One version is current and the older one stays reachable: the download link and the release note
@@ -746,9 +740,7 @@ test('the download page offers 1.2 as current and 1.0 as the archived previous v
   const at = 'the archive note:';
   const note = page.locator('#previous-version');
   await expect(note).toBeVisible();
-  await expect(note).toContainText('Previous version: 1.0.');
-  await expect(note).toContainText('A 1.0 installation cannot update itself.');
-  await expect(note).toContainText('is a fresh install of 1.0 only.');
+  await expect(note).toHaveText('Previous: Write-It-Down-1.0.dmg');
   const archive = note.locator('a');
   await expect(archive).toHaveText('Write-It-Down-1.0.dmg');
   await expect(archive).toHaveAttribute('href', 'releases/Write-It-Down-1.0.dmg');
@@ -772,6 +764,7 @@ test('the download page offers 1.2 as current and 1.0 as the archived previous v
       requirementsBottom: document.querySelector('#requirements').getBoundingClientRect().bottom,
       currentBottom: document.querySelector('[data-launch="dmg"]').getBoundingClientRect().bottom,
       requirementsLeft: document.querySelector('#requirements').getBoundingClientRect().left,
+      rowLeft: document.querySelector('.dl-meta').getBoundingClientRect().left,
       contentLeft: cardBox.left + border + pad,
       contentRight: cardBox.right - border - parseFloat(getComputedStyle(card).paddingRight),
       colour: style.color,
@@ -782,8 +775,9 @@ test('the download page offers 1.2 as current and 1.0 as the archived previous v
   });
   expect(noteRow.top, `${at} sits below the download action, not beside it`).toBeGreaterThan(noteRow.currentBottom);
   expect(noteRow.top, `${at} sits below the requirements it follows`).toBeGreaterThan(noteRow.requirementsBottom);
-  expect(Math.abs(noteRow.left - noteRow.requirementsLeft), `${at} starts on the requirements' edge`).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(noteRow.left - noteRow.contentLeft), `${at} starts on the card's content edge`).toBeLessThanOrEqual(0.5);
+  // D-135: the note shares the quiet row with the version; the row starts on the requirements' and the card's content edge.
+  expect(Math.abs(noteRow.rowLeft - noteRow.requirementsLeft), `${at} its row starts on the requirements' edge`).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(noteRow.rowLeft - noteRow.contentLeft), `${at} its row starts on the card's content edge`).toBeLessThanOrEqual(0.5);
   expect(noteRow.right, `${at} never overflows the card`).toBeLessThanOrEqual(noteRow.contentRight + 0.5);
   expect(contrast(noteRow.colour, noteRow.background), `${at} text contrast`).toBeGreaterThanOrEqual(4.5);
   expect(noteRow.linkUnderline, `${at} the archive link is underlined`).toBe('underline');
@@ -859,24 +853,13 @@ test('the download head breaks without an orphan', async ({ page }, info) => {
       const rect = element.getBoundingClientRect();
       return { x: rect.x, width: rect.width, height: rect.height, centre: rect.x + rect.width / 2 };
     };
-    const sub = document.querySelector('.dlhead .sub');
-    const subStyle = getComputedStyle(sub);
-    // 34ch measured by the page itself, in the deck's own font: the cap is a reading measure.
-    const probe = document.createElement('span');
-    probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${subStyle.font};width:34ch`;
-    sub.parentElement.append(probe);
-    const ch34 = probe.getBoundingClientRect().width;
-    probe.remove();
-    const subRange = document.createRange();
-    subRange.selectNodeContents(sub);
-    const subInkLeft = subRange.getClientRects()[0]?.left ?? sub.getBoundingClientRect().left;
+    const card = document.querySelector('.dlbox');
     return {
       lines: lines.map(line => line.words.join(' ')),
       h1InkLeft: lines.length ? lines[0].left : null,
       h1Align: getComputedStyle(h1).textAlign,
       h1: box(h1),
-      sub: { ...box(sub), align: subStyle.textAlign, inkLeft: subInkLeft, measure: parseFloat(subStyle.maxWidth),
-        ch34 },
+      card: box(card),
     };
   });
   const read = await readHead();
@@ -884,29 +867,23 @@ test('the download head breaks without an orphan', async ({ page }, info) => {
   if (phone) {
     // No one-word line: the headline holds one line or breaks as `Write It Down` / `for Mac`.
     if (read.lines.length > 1) for (const line of read.lines) expect(line.split(' ').length, `the line \`${line}\` holds more than one word`).toBeGreaterThan(1);
-    // The deck is a reading column on the headline's own left edge, not seven centred lines.
-    expect(read.sub.align).toBe('left');
+    // The headline starts on the card's left edge, not a centred line over a left-aligned card.
     expect(read.h1Align).toBe('left');
-    expect(read.h1InkLeft, 'the headline ink and the deck ink share one left edge').toBeCloseTo(read.sub.inkLeft, 0);
-    expect(read.sub.measure, 'the deck is capped at 34ch').toBeLessThanOrEqual(read.sub.ch34 + 0.5);
+    expect(Math.abs(read.h1InkLeft - read.card.x), 'the headline ink starts on the card edge').toBeLessThanOrEqual(3);
   } else {
     expect(read.lines).toEqual(['Write It Down for Mac']);
     expect(read.h1Align).toBe('center');
-    expect(read.sub.align).toBe('center');
-    expect(read.sub.centre).toBeCloseTo(read.h1.centre, 0);
+    expect(read.card.centre, 'the headline is centred over the card').toBeCloseTo(read.h1.centre, 0);
   }
   await page.screenshot({ path: info.outputPath('download-head.png'), fullPage: false });
-  // The phone head is one left-aligned block at every phone width: the headline ink and the deck
-  // ink start on the same edge, and the H1 never leaves a one-word line.
+  // The phone head is left-aligned at every phone width on the card's edge, and the H1 never leaves a one-word line.
   for (const width of [390, 375, 320]) {
     await page.setViewportSize({ width, height: page.viewportSize().height });
     await page.evaluate(() => document.fonts.ready);
     const head = await readHead();
     expect(head.h1Align, `${width}: the phone head is left-aligned`).toBe('left');
-    expect(head.sub.align, `${width}: the phone deck is left-aligned`).toBe('left');
-    expect(head.h1InkLeft, `${width}: the headline ink and the deck ink share one edge`).toBeCloseTo(head.sub.inkLeft, 0);
+    expect(Math.abs(head.h1InkLeft - head.card.x), `${width}: the headline ink starts on the card edge`).toBeLessThanOrEqual(3);
     if (head.lines.length > 1) for (const line of head.lines) expect(line.split(' ').length, `${width}: the line \`${line}\` holds more than one word`).toBeGreaterThan(1);
-    expect(head.sub.measure, `${width}: the deck stays within 34ch`).toBeLessThanOrEqual(head.sub.ch34 + 0.5);
   }
 });
 

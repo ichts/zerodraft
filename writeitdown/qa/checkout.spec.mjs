@@ -454,7 +454,7 @@ test('the stacked buy row keeps one width and stays secondary', async ({ page })
 
 // A hyphen is a break opportunity, so `14-` / `day refund` split the number from its unit and the
 // refund window reads as `14-` until the next line. The one compact label that prints the window
-// (the `/download/` requirement card) is 200 px wide and never wraps at a page width, so a width
+// (the `/download/` requirement fact) is short and never wraps at a page width, so a width
 // check alone could never fail. The gate therefore puts a copy of the real label, with the page's own
 // cascade, into a container swept from 40 px to 300 px: wherever the label is forced to wrap, the
 // number and its unit must still share one line.
@@ -467,7 +467,7 @@ test('the refund window keeps its number and unit on one line', async ({ page })
       const probe = item.cloneNode(true);
       probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;margin:0;box-sizing:border-box';
       item.parentNode.appendChild(probe);
-      const label = probe.querySelector('b');
+      const label = probe;
       const hits = [];
       for (let box = 40; box <= 300; box += 1) {
         probe.style.width = `${box}px`;

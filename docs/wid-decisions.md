@@ -2934,3 +2934,19 @@ first-screen position, the ink, the underline and the absence of a pill all stay
 - Tests: `qa/paper.spec.mjs`, `qa/mac.spec.mjs` (the four red sites), `PaperContrastTests`,
   `DesignTokenTests.everyRoleIsTheWebsToken`, the Windows `check_tokens.sh`.
 - Supersedes: D-131's black red (`#ec8878`). D-131's white red stands.
+
+## D-135: the download page only downloads
+
+- Date: 2026-12-02. Captain: "https://writeitdown.app/download/ 这个太多字了 基于我们的世界观 赶紧改" (too many words; fix it by
+  the product's own stance: state the rule, cut the explanation).
+- Decision: `/download/` is the headline, one card and one link line. The card holds `Download free trial for Mac` and
+  `Buy`, three plain facts (`macOS 14 or later`, `3 free sessions, then $4.99 once`, `2 computers, 14-day refund`) and one
+  quiet row: `Version 1.2` and `Previous: Write-It-Down-1.0.dmg`. Under the card: `Install and activate` (to
+  `mac.html#install`) and `Try it in your browser`. The deck that restated the landing's rule, the Install and Activate
+  cards, the facts' second lines and the 1.0 archive's explanation are gone. The Developer ID sentence moves to
+  `mac.html#install`; the free-trial answer page names the Mac page for the install steps.
+- What stays: the DMG slot, `#release-notes` with `data-release-note`, `#previous-version` under `releases/` (the
+  `release-check --download` gate reads them), no checksum (D-128), the phone head on the left edge (D-060).
+- Tests: `qa/mac.spec.mjs` (the facts, the cut sections, the links, the archive row, the head on the card's edge),
+  `qa/checkout.spec.mjs` (the refund window stays whole), `journey/journey.mjs` (the install link).
+- Supersedes: D-060's deck, D-107's two step cards, D-081's archive sentence about self-updating.

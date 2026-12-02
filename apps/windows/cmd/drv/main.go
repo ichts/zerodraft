@@ -59,6 +59,9 @@ var (
 	pGetClassNameW            = user32.NewProc("GetClassNameW")
 	pGetWindowRect            = user32.NewProc("GetWindowRect")
 	pSetForegroundWindow      = user32.NewProc("SetForegroundWindow")
+	pAttachThreadInput        = user32.NewProc("AttachThreadInput")
+	pBringWindowToTop         = user32.NewProc("BringWindowToTop")
+	pGetCurrentThreadId       = kernel32.NewProc("GetCurrentThreadId")
 	pShowWindow               = user32.NewProc("ShowWindow")
 	pMoveWindow               = user32.NewProc("MoveWindow")
 )
@@ -153,8 +156,12 @@ var vkNames = map[string]uint16{
 	"kanji": 0x19, "imeon": 0x16, "a": 0x41, "v": 0x56, "z": 0x5A, "x": 0x58, "c": 0x43, "minus": 0xBD, "equal": 0xBB, "comma": 0xBC, "period": 0xBE,
 }
 
-func typeText(s string, gap time.Duration) {
+// typeText re-checks the guard before each character, so a window that takes the foreground mid-line gets no key.
+func typeText(s string, gap time.Duration) bool {
 	for _, r := range s {
+		if guard != "" && !strings.HasPrefix(fgTitle(), guard) {
+			return false
+		}
 		switch {
 		case r >= 'a' && r <= 'z':
 			tap(uint16('A' + (r - 'a')))
@@ -177,6 +184,7 @@ func typeText(s string, gap time.Duration) {
 		}
 		time.Sleep(gap)
 	}
+	return true
 }
 
 func fgTitle() string {
@@ -191,6 +199,43 @@ func fgLayout() string {
 	tid, _, _ := pGetWindowThreadProcessId.Call(h, 0)
 	l, _, _ := pGetKeyboardLayout.Call(tid)
 	return fmt.Sprintf("%08x", uint32(l))
+}
+
+// bringToFront joins the foreground thread's input queue for the call: a windowless process may not take the foreground alone.
+func bringToFront(h uintptr) {
+	fg, _, _ := pGetForegroundWindow.Call()
+	from, _, _ := pGetWindowThreadProcessId.Call(fg, 0)
+	self, _, _ := pGetCurrentThreadId.Call()
+	if from != 0 && from != self {
+		pAttachThreadInput.Call(self, from, 1)
+		defer pAttachThreadInput.Call(self, from, 0)
+	}
+	pShowWindow.Call(h, 9)
+	pBringWindowToTop.Call(h)
+	pSetForegroundWindow.Call(h)
+}
+
+// guard is the title the last focus command chose; input goes only to a foreground window with that title.
+var guard string
+
+// foregroundIsGuarded refocuses the guarded window once when another window holds the foreground; false stops the run.
+func foregroundIsGuarded() bool {
+	if guard == "" || strings.HasPrefix(fgTitle(), guard) {
+		return true
+	}
+	for _, w := range windows() {
+		if strings.HasPrefix(w.title, guard) {
+			bringToFront(w.h)
+			break
+		}
+	}
+	time.Sleep(300 * time.Millisecond)
+	return strings.HasPrefix(fgTitle(), guard)
+}
+
+func guardStop() {
+	logf("GUARD STOP: foreground %q is not %q; no input sent from here", fgTitle(), guard)
+	logf("done")
 }
 
 type win struct {
@@ -261,6 +306,7 @@ func startFrames(name string, fps int) {
 func init() { runtime.LockOSThread() } // COM (TSF profile switching) lives on one thread
 
 func main() {
+	runtime.LockOSThread() // AttachThreadInput binds this OS thread
 	pSetDpiAware.Call(2)
 	out = os.Args[2]
 	os.MkdirAll(out, 0755)
@@ -280,6 +326,13 @@ func main() {
 		}
 		cmd, arg, _ := strings.Cut(line, " ")
 		switch cmd {
+		case "type", "typefast", "vk", "click", "clickwin", "typehttp", "layout", "tip":
+			if !foregroundIsGuarded() {
+				guardStop()
+				return
+			}
+		}
+		switch cmd {
 		case "shot":
 			savePNG(arg)
 			logf("shot %s fg=%q layout=%s", arg, fgTitle(), fgLayout())
@@ -287,10 +340,16 @@ func main() {
 			ms, _ := strconv.Atoi(arg)
 			time.Sleep(time.Duration(ms) * time.Millisecond)
 		case "type":
-			typeText(arg, 90*time.Millisecond)
+			if !typeText(arg, 90*time.Millisecond) {
+				guardStop()
+				return
+			}
 			logf("typed %q", arg)
 		case "typefast":
-			typeText(arg, 20*time.Millisecond)
+			if !typeText(arg, 20*time.Millisecond) {
+				guardStop()
+				return
+			}
 			logf("typed %q", arg)
 		case "vk":
 			parts := strings.Fields(arg)
@@ -349,10 +408,10 @@ func main() {
 				}
 			}
 		case "focus":
+			guard = arg
 			for _, w := range windows() {
 				if strings.HasPrefix(w.title, arg) {
-					pShowWindow.Call(w.h, 9)
-					pSetForegroundWindow.Call(w.h)
+					bringToFront(w.h)
 					logf("focus %q rect=%d,%d,%d,%d", w.title, w.l, w.t, w.r, w.b)
 					break
 				}
@@ -413,7 +472,10 @@ func main() {
 			}
 			b, _ := io.ReadAll(resp.Body)
 			resp.Body.Close()
-			typeText(strings.TrimSpace(string(b)), 20*time.Millisecond)
+			if !typeText(strings.TrimSpace(string(b)), 20*time.Millisecond) {
+				guardStop()
+				return
+			}
 			logf("typehttp %s -> typed %d characters", arg, len(strings.TrimSpace(string(b))))
 		case "run": // run CMD ARGS... : run a program and log its output (cmdkey, powershell)
 			c := exec.Command("cmd", "/c", arg)

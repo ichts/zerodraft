@@ -81,4 +81,4 @@ default browser for Stripe's hosted checkout.
 ## Screenshots
 
 Four to five PNGs, 16:9, at least 1366 x 768, from the 1.0 build on real Windows: the picker, the room while writing,
-the warning countdown, the stopped screen, and the kept draft. Produced by `scripts/capture.sh` on vivobook-1.
+the warning countdown, the stopped screen, and the kept draft, light and dark, 1680 x 945. Produced on vivobook-1 by `scripts/mkstore.py` (its header has the command); the window capture is cropped to its content.

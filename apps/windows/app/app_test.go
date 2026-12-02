@@ -542,3 +542,22 @@ func TestTheActivationCardMovesNothingWhenItAnswers(t *testing.T) {
 		t.Fatalf("the feedback line moved the card: web trial %.1f -> %.1f", before.Y, after.Y)
 	}
 }
+
+// The activation card has no Settings link, so Ctrl+, is its only way to Settings (SYNC.md row 36); the real-window e2e
+// found the shortcut dead there.
+func TestCtrlCommaOpensSettingsFromTheActivationCard(t *testing.T) {
+	g := newRigWith(t, &licence.MemoryVault{}, nil)
+	g.vault.Set("state", licence.State{TrialSessionsUsed: 3, Status: licence.Inactive}.Marshal())
+	g = newRigWith(t, g.vault, g.svc)
+	if g.a.Surface() != Upgrade {
+		t.Fatal("exhausted trial opens the card")
+	}
+	g.tt.Key(ui.Cmd, ui.KeyComma)
+	if g.a.Surface() != Settings {
+		t.Fatalf("Ctrl+, on the activation card: surface %d, want Settings", g.a.Surface())
+	}
+	g.click("Done")
+	if g.a.Surface() != Upgrade {
+		t.Fatalf("Done returns to the card, got %d", g.a.Surface())
+	}
+}

@@ -17,7 +17,7 @@ def w(*a): L.append(' '.join(str(x) for x in a))
 def shot(n, wait=350): w('sleep', wait); w('shotwin', f'{scale}-{n}', 'Write It Down')
 def ctl(path, method='GET'): w('http', method, CTL + path)
 def launch():
-    w('killall', IMG); w('sleep 600'); w('launch', EXE) if EXE else w('launch', r'C:\Windows\explorer.exe', AUMID); w('sleep 5000'); w('focus Write It Down'); w('sleep 700')
+    w('killall', IMG); w('sleep 600'); w('launch', EXE) if EXE else w('launch', r'C:\Windows\explorer.exe', AUMID); w('sleep 5000'); w('focus Write It Down'); w('sleep 700'); w('tip en'); w('sleep 300')   # English: an IME left on by another run must not compose the typed text
 def trial_session(n, last=False):
     w('vk enter'); w('sleep 900')                       # Begin
     if n == 1: shot('02-room-empty', 300)
@@ -37,8 +37,8 @@ w('mark', 'PHASE first launch'); ctl('/qa/status')
 launch()
 shot('01-home-first-launch', 300)
 # the "?" with a real mouse click: the card is centred, so its place follows the page area (1040 x 620 outer by default, the
-# Mac's 1040 x 720 page area at 100%: card 482 tall, top 119, "?" 14 DIP under its content top)
-w('clickwin Write It Down', '725 177' if scale == '100' else '718 109'); shot('01b-rules', 500)
+# Mac's 1040 x 720 page area at 100%; the "?" ink centre measured on the real window: 735, 201 DIP at 100%, 727, 133 at 150%)
+w('clickwin Write It Down', '735 201' if scale == '100' else '727 133'); shot('01b-rules', 500)
 w('vk enter'); w('sleep 500')                                                # Done
 trial_session(1); trial_session(2)
 w('mark', 'PHASE third session: the last free one, wipe does not route to checkout')

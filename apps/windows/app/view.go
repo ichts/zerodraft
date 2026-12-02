@@ -269,6 +269,9 @@ const roomSerif = fonts.DisplayStack // the rules heading is Allo 540, the Mac's
 func (a *App) upgradeView(c *ui.Context, dark bool) {
 	p := pal{dark}
 	snap := a.lic.Snapshot()
+	if c.Shortcut(ui.Cmd, ui.KeyComma) { // the card has no Settings link: the shortcut is its way there
+		a.openSettings()
+	}
 	licensed := snap.Full
 	if licensed && snap.Err != nil && snap.Err.Kind != licence.KindCleanupFailure {
 		licensed = false

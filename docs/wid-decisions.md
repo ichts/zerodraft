@@ -3029,3 +3029,19 @@ first-screen position, the ink, the underline and the absence of a pill all stay
   is deleted with them.
 - Supersedes: the landing's core-rule section and Q-30 (its cards are gone), the one-line, untitled `#how` card
   asserted since the D-047 trim.
+
+## D-140: an answer page's FAQ questions share one level
+
+- Date: 2026-12-27. Captain: "搞" on board card #266 (Cuvii P0-2). The FAQ on five answer pages opened with its
+  first question as a 25 px `<h2>` while the next questions were 20 px `.qa` `<h3>`s.
+- Decision: every FAQ question on the six answer pages is a `.qa` `<h3>` of one size, under
+  `<section id="faq" aria-label="Common questions">`, and the first block opens with the gap a section heading takes.
+  The card's suggested visible `<h2>Common questions</h2>` would break the answer-page rule that every heading is a
+  question naming Write It Down (AGENTS public-page rule 5, `qa/seo.spec.mjs` rule 18), so the region carries that
+  name for assistive technology instead. `write-it-down-mac-vs-web.html`, the one page outside that rule and with no
+  body `<h2>`, keeps a visible group heading, renamed `Common questions` from `Frequent questions`, so its tree never
+  jumps from `h1` to `h3`. A document `<h2>` sits 8 px over its answer (was 12 px). `what-is-write-it-down.html`
+  points installation to `mac.html#install` (D-135).
+- Tests: `qa/seo.spec.mjs` "answer pages set every FAQ question at one level and size" (no skipped level, every FAQ
+  question an h3 of one size, the region's name, the 8 px, the opening gap) and the existing FAQ-equals-schema test.
+- Supersedes: the first-question `<h2>` FAQ layout on the five answer-first pages, the `.doc h2` 12 px bottom margin.

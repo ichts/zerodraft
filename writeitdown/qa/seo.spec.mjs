@@ -32,15 +32,10 @@ async function faqData(page, path) {
       question: item.querySelector('summary h3').textContent.trim(),
       answer: item.querySelector('p').textContent.trim(),
     }));
-    const answerPage = [
-      ...(document.querySelector('#faq > h2 + p')
-        ? [{ question: document.querySelector('#faq > h2').textContent.trim(), answer: document.querySelector('#faq > p').textContent.trim() }]
-        : []),
-      ...[...document.querySelectorAll('#faq .qa')].map(item => ({
-        question: item.querySelector('h3').textContent.trim(),
-        answer: item.querySelector('p').textContent.trim(),
-      })),
-    ];
+    const answerPage = [...document.querySelectorAll('#faq .qa')].map(item => ({
+      question: item.querySelector('h3').textContent.trim(),
+      answer: item.querySelector('p').textContent.trim(),
+    }));
     return {
       visible: landing.length ? landing : answerPage,
       schema: faq ? faq.mainEntity.map(item => ({
@@ -252,5 +247,32 @@ test('answer pages link each other', async ({ page }) => {
       .map(link => link.getAttribute('href')));
     const siblings = answers.filter(other => other !== path && links.includes(other.slice(1)));
     expect(siblings.length, `${path}: links ${siblings.join(', ')}`).toBeGreaterThanOrEqual(2);
+  }
+});
+
+// Cuvii P0-2: FAQ questions share one level and size, no heading skips a level, an h2 sits 8 px over its answer.
+test('answer pages set every FAQ question at one level and size, and never skip a heading level', async ({ page }) => {
+  test.setTimeout(sweepTimeout(answers.length));
+  for (const path of answers) {
+    await openPage(page, localPath(path));
+    const read = await page.evaluate(() => ({
+      levels: [...document.querySelectorAll('main h1, main h2, main h3, main h4, main h5, main h6')].map(h => Number(h.tagName[1])),
+      faq: [...document.querySelectorAll('#faq h1, #faq h2, #faq h3, #faq h4')].filter(h => h.textContent.trim().endsWith('?')).map(h => [h.tagName, getComputedStyle(h).fontSize]),
+      label: document.querySelector('#faq').getAttribute('aria-label') ?? document.getElementById(document.querySelector('#faq').getAttribute('aria-labelledby'))?.textContent,
+      h2: [...document.querySelectorAll('main h2')].map(h => getComputedStyle(h).marginBottom),
+      opens: getComputedStyle(document.querySelector('#faq').firstElementChild).marginTop,
+      section: (() => { const probe = document.createElement('i'); probe.style.cssText = 'display:block;margin-top:var(--s7)'; document.querySelector('main').append(probe); const gap = getComputedStyle(probe).marginTop; probe.remove(); return gap; })(),
+      install: [...document.querySelectorAll('main a')].filter(a => /covers installation/.test(a.parentElement.textContent)).map(a => a.getAttribute('href')),
+    }));
+    expect(read.opens, `${path}: the FAQ opens with the section gap`).toBe(read.section);
+    expect(parseFloat(read.section)).toBeGreaterThan(0);
+    for (const href of read.install) expect(href, `${path}: installation is on the Mac page (D-135)`).toBe('mac.html#install');
+    if (path === '/what-is-write-it-down.html') expect(read.install, 'the what-is page names where installation lives').toEqual(['mac.html#install']);
+    read.levels.forEach((level, i) => expect(level - (read.levels[i - 1] ?? 0), `${path}: heading ${i} jumps from h${read.levels[i - 1]} to h${level}`).toBeLessThanOrEqual(1));
+    expect(read.faq.length, `${path}: the FAQ has questions`).toBeGreaterThanOrEqual(3);
+    expect(new Set(read.faq.map(([tag]) => tag)), `${path}: every FAQ question is an h3`).toEqual(new Set(['H3']));
+    expect(new Set(read.faq.map(([, size]) => size)).size, `${path}: every FAQ question has one size`).toBe(1);
+    expect(read.label, `${path}: the FAQ region keeps its name`).toBe('Common questions');
+    for (const margin of read.h2) expect(margin, `${path}: a question heading sits 8 px over its answer`).toBe('8px');
   }
 });

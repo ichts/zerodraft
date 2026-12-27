@@ -231,7 +231,7 @@ PRD 是看板 #266 的卡片正文（5 块改动加交付门禁）。不部署�
 - P-A4 `How it works` 三卡加 `<h3>` 短标题，原长句保留为说明 `<p>`。标题文案：`Start a timer`、`Never stop typing`、`Copy what you wrote`（首卡原拟 `Pick a length`，顾问指出网页端固定 60 秒，改为两端都成立的说法）。
 - P-A5 删 `#core` 三卡后，`qa/moments.spec.mjs`（只测这三张卡）随之删除；`typography.spec` 与 journey 中引用第一张卡的写作字体断言改到演示纸与保留稿。这是需求变更导致的断言删除，送审时单独点名。
 - P-A6 字体 fallback：`Allo Fallback`、`Write It Down Draft Fallback` 用 `local()` 系统无衬线（Helvetica Neue、Arial、Segoe UI），`unicode-range` 与网页字体相同，`size-adjust` 按本地 Arial 实测平均字宽换算（卡片给约 102.4% / 127.4%）。
-- P-A7 问答页 `#faq` 统一为 `<h2>Common questions</h2>` 加 4 个 `.qa h3`；原第 1 问由 `h2 + p` 改为 `.qa`，FAQPage schema 顺序与文字不变。
+- P-A7 问答页 `#faq` 不加可见的 `Common questions`：它会破坏「问答页每个标题都是含产品名的问句」规则（AGENTS 公开页第 5 条、`seo.spec` rule 18）。改取卡片给的另一选项「统一同级问题标题层级」：3 到 4 个问题都是同号 `.qa h3`，区块用 `aria-label="Common questions"`；唯一不受该规则约束且无正文 h2 的 `write-it-down-mac-vs-web.html` 保留可见分组 h2（改名 `Common questions`），避免 h1 直跳 h3。FAQPage schema 顺序与文字不变。
 
 顾问 (a)（agy gemini-4-carbon-high，P-a-r1）：有风险。采纳：字体栈先改；保留页三条合并；封舱后 `.room-nav .nav-end` 只剩主题钮，`growInto` 按左边缘位移会让它横飞，改为按右边缘；导流行放眉批末行（按钮之下左对齐），不在收据与按钮之间留洞；`#restart` 确认与退出确认共用 `#exit-hint`，互清定时器；首卡标题改为两端都成立的 `Start a timer`；`local()` 把 Arial 放首位；`text-autospace` 会继承，只写在 `.kept-text`；改 `tokens.css` 后重导 `tokens.json`；`&nbsp;` 不得破坏 `buy.html` / `mac.html` 授权句逐字一致和 FAQ 与 JSON-LD 一致。P-A4 首卡标题据此改为 `Start a timer`。
 
@@ -247,7 +247,9 @@ PRD 是看板 #266 的卡片正文（5 块改动加交付门禁）。不部署�
 - [x] 77. 落地页去重：删 `#core`；`How it works` 卡片改为 `<h3>` 短标题 + 说明 `<p>`（19-20px/540/1.2/-0.01em，下距 6px；15.5-16px/400/1.55/0，`--mute`），只作用于 `.card .txt`；首屏 61% 门禁不变。
   - D-139。删 `#core` 与全部 `.mo` 样式、`qa/moments.spec.mjs`；三卡标题 `Start a timer` / `Never stop typing` / `Copy what you wrote`。卡片排版断言放 `typography.spec`（mac.spec 已超 1000 行，不再加长）；census 改从演示纸首词取写作字体；journey 标题树与卡片同步。全量 366 通过（少的 4 条是删掉的 moments.spec）；改前代码上新断言失败。
   - Gemini 审查（agy，T77-r1 打回：遗留 `h2 .hand`、颜色断言不精确、P-A4 文案不一致、Q-27 仍引用时刻面板；T77-r2 通过）。
-- [ ] 78. 6 篇问答页：`#faq` 统一分组标题与同级 `h3`；`.doc h2` 下距 8px；`what-is-write-it-down.html` 安装链接改 `mac.html#install`。
+- [x] 78. 6 篇问答页：`#faq` 统一分组标题与同级 `h3`；`.doc h2` 下距 8px；`what-is-write-it-down.html` 安装链接改 `mac.html#install`。
+  - D-140。FAQ 问题全为同号 `.qa h3`（取舍见 P-A7），首块补节距；mac-vs-web 保留可见分组 h2 防跳级（新测试在第一版上抓到）。新 seo 测试：不跳级、FAQ 同级同号、区域名、h2 下距 8 px、首块节距、安装链接指 `mac.html#install`；改前页面上失败。全量 370 通过。
+  - Gemini 审查（agy，T78-r1 打回：测试里不可达分支、漏 h4-h6、安装链接无断言；T78-r2 通过，并认可 P-A7 取舍）。
 - [ ] 79. 微排版：`.key/.kbd` 用 `--mono`；`.doc code` .88em；`.faq p` 回 `--t-body`；Pricing `.facts` 减重；核心页面（首页、mac、buy、download、问答页）「数字 + 单位」补 `&nbsp;`。
 - [ ] 80. 文档与门禁：`docs/wid-decisions.md` 新条目、`docs/ui-quality.md`、`writeitdown/AGENTS.md`、设计板 `canvas.json` 同步；journey 断言同步；全仓 diff 无 em dash / en dash；`npm test`、`test:full`、`release-check --download`、journey 本地跑通。
 - [ ] 81. 终审与交付：advisor (d) 终审、codex 终审；`1440 / 390 x 浅 / 深` 实拍验收 Artifact。

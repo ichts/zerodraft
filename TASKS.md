@@ -219,3 +219,27 @@ Gemini 第 1 轮（第 1–28 条）：通过 1、2、3、4、6、8、9、10、1
 - [x] 76. 退出确认只说事实（D-136），三端都改：网页 room.js、Mac SessionViewController、Windows room（字符串从 Mac 源码生成）。每端都先写测试，确认修复前失败、修复后通过。Mac 真窗口 QA 165 个阶段全过。修 QA 脚本时发现 cua-driver 已从 0.28 升到 0.68，适配了两处：get_window_state 要加 `tree_format: both` 才返回元素列表；元素 token 按 session 保存，每次调用都要带同一个 session 名。
   - Gemini 审查 E136 第 1 轮打回 3 处，都已改：VISION 里「离开不拦」不是事实；确认在清空前刚弹出时，清空后仍挂着旧句子（三端都有这个问题）；VM 验收脚本漏改。第 2 轮通过。
 - [ ] 77. 写完保留页按本体论重做：先出 2 到 3 套版式上画板，浅色深色、电脑手机都有，哥选定后再改三端，并重录宣传片 v10 最后 6 秒。
+
+### P. writeitdown 网页端精修：写作室封舱、手稿主角保留页、落地页去重、问答页标题、微排版（看板 #266，接替 #262，船长「搞」，2026-12-27）
+
+PRD 是看板 #266 的卡片正文（5 块改动加交付门禁）。不部署：本节不跑 `fm-site-deploy.sh`。
+
+假设（查不到原话，取推荐项）：
+- P-A1 保留页收据合并原 `#kept-note`：`1 minute · 14 words · Nothing here is saved.`（卡片原例），`#receipt` 一行承担计数和不保存说明，`#kept-note` 删除。读屏播报沿用原句。
+- P-A2 导流行在眉批收据下方占位（`visibility:hidden`），点 `Copied` 才显示，按钮坐标不动；`data-kept-app="false"` 时整行 `display:none` 让出正文首行。`Try copy again`（复制失败）不显示导流。
+- P-A3 未复制二次确认：第一次点 `Begin again` 只在 `#exit-hint` 写确认句并 `#status` 播报，2 秒后清空；期间点 Esc 等退出动作照旧走退出确认（覆盖底栏同一行）。复制失败（`Try copy again`）按未复制处理。
+- P-A4 `How it works` 三卡加 `<h3>` 短标题，原长句保留为说明 `<p>`。标题文案：`Pick a length`、`Never stop typing`、`Copy what you wrote`。
+- P-A5 删 `#core` 三卡后，`qa/moments.spec.mjs`（只测这三张卡）随之删除；`typography.spec` 与 journey 中引用第一张卡的写作字体断言改到演示纸与保留稿。这是需求变更导致的断言删除，送审时单独点名。
+- P-A6 字体 fallback：`Allo Fallback`、`Write It Down Draft Fallback` 用 `local()` 系统无衬线（Helvetica Neue、Arial、Segoe UI），`unicode-range` 与网页字体相同，`size-adjust` 按本地 Arial 实测平均字宽换算（卡片给约 102.4% / 127.4%）。
+- P-A7 问答页 `#faq` 统一为 `<h2>Common questions</h2>` 加 4 个 `.qa h3`；原第 1 问由 `h2 + p` 改为 `.qa`，FAQPage schema 顺序与文字不变。
+
+顾问 (a)（agy gemini-4-carbon-high，P-a-r1）：有风险。采纳：字体栈先改；保留页三条合并；封舱后 `.room-nav .nav-end` 只剩主题钮，`growInto` 按左边缘位移会让它横飞，改为按右边缘；导流行放眉批末行（按钮之下左对齐），不在收据与按钮之间留洞；`#restart` 确认与退出确认共用 `#exit-hint`，互清定时器；首卡标题改为两端都成立的 `Start a timer`；`local()` 把 Arial 放首位；`text-autospace` 会继承，只写在 `.kept-text`；改 `tokens.css` 后重导 `tokens.json`；`&nbsp;` 不得破坏 `buy.html` / `mac.html` 授权句逐字一致和 FAQ 与 JSON-LD 一致。P-A4 首卡标题据此改为 `Start a timer`。
+
+- [ ] 74. 字体防跳：`build-fonts.py` 与 `fonts.css` 生成 Allo / Write It Down Draft 的 `size-adjust` 本地 fallback，接入 `tokens.css` 字体栈，重导 `tokens.json`；`site.css` 根级 `font-synthesis:none`；断言 `#editor` / `.editor-ink` 的 `text-autospace` 不是 `normal`。
+- [ ] 75. 写作室封舱：`#room` 去掉 `.room-nav` 的 `Buy`、`Download for Mac` 与纸脚 `.room-mac`；进门动画的主题钮按右边缘对齐；字数角标、演示、进门按钮、5-8 秒暗沉与 3-2-1 不动。
+- [ ] 76. 保留页方向 D（合并原 75-77）：去掉可见大标题（留 `.sr-only`）；`kept` 相隐藏 `.chrome-row` 与 `.bar`；顶部眉批条（62ch，左收据，右 36px `Copy text` / `Begin again`，500 字重，0 字距，仅 `:focus-visible` 焦点环，宽度锁最宽标签）；`.room-primary/.room-secondary` 500/0；`.kept-text` 左对齐、写作字体 20-21px、行高 1.7、62ch、`text-autospace:normal`；`.kept-scroll` 溢出时按滚动余量上下渐隐；未复制前 `Begin again` 二次确认（2 秒，`#exit-hint` + `#status`，按钮不变，鼠标与触屏两句）；复制后一键重开；`Copied` 后眉批末行浮出 `Want 5&nbsp;to 30&nbsp;minutes? Get the Mac app`，之前零推销，极矮视口 `data-kept-app="false"` 让位；`status-slot.js` 清理失效变量。新增测试。
+- [ ] 77. 落地页去重：删 `#core`；`How it works` 卡片改为 `<h3>` 短标题 + 说明 `<p>`（19-20px/540/1.2/-0.01em，下距 6px；15.5-16px/400/1.55/0，`--mute`），只作用于 `.card .txt`；首屏 61% 门禁不变。
+- [ ] 78. 6 篇问答页：`#faq` 统一分组标题与同级 `h3`；`.doc h2` 下距 8px；`what-is-write-it-down.html` 安装链接改 `mac.html#install`。
+- [ ] 79. 微排版：`.key/.kbd` 用 `--mono`；`.doc code` .88em；`.faq p` 回 `--t-body`；Pricing `.facts` 减重；核心页面（首页、mac、buy、download、问答页）「数字 + 单位」补 `&nbsp;`。
+- [ ] 80. 文档与门禁：`docs/wid-decisions.md` 新条目、`docs/ui-quality.md`、`writeitdown/AGENTS.md`、设计板 `canvas.json` 同步；journey 断言同步；全仓 diff 无 em dash / en dash；`npm test`、`test:full`、`release-check --download`、journey 本地跑通。
+- [ ] 81. 终审与交付：advisor (d) 终审、codex 终审；`1440 / 390 x 浅 / 深` 实拍验收 Artifact。

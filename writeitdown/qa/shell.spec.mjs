@@ -446,25 +446,31 @@ test('footers link Feedback with this page as context, and the room shows no Fee
   await expect(page.locator('a[href*="feedback.trefoilstudio.com"]:visible')).toHaveCount(0);
 });
 
-test('the phone room nav keeps only the theme icon, and the Mac link moves into the exit row', async ({ page }, info) => {
-  test.skip(info.project.use.viewport.width !== 390, 'phone layout');
+test('the writing room sells nothing: the header keeps the brand and the theme icon, the footer the exit and the count', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-27T12:00:00Z') });
   await page.goto('index.html#trial');
+  const room = page.locator('#room');
   const nav = page.locator('nav[aria-label="Main"]:visible');
   await expect(nav).toHaveCount(1);
   await expect(nav.locator('.brand')).toBeVisible();
   await expect(nav.locator('.theme-btn')).toBeVisible();
-  for (const action of await nav.locator('.btn-quiet').all()) await expect(action, 'the phone room header keeps no pill, Buy included (Q-01)').toBeHidden();
-  const mac = page.locator('.room .paper-foot .room-mac');
-  await expect(mac).toBeVisible();
-  await expect(mac).toHaveText('Download for Mac');
-  await expect(mac).toHaveAttribute('href', 'download/');
-  const geometry = await page.evaluate(() => {
-    const box = selector => document.querySelector(selector).getBoundingClientRect();
-    return { mac: box('.room .paper-foot .room-mac'), foot: box('.room-paper .paper-foot'), overflow: document.documentElement.scrollWidth - innerWidth };
-  });
-  expect(geometry.overflow, 'the phone room never scrolls sideways').toBeLessThanOrEqual(0);
-  expect(geometry.mac.top, 'the Mac link sits inside the exit row').toBeGreaterThanOrEqual(geometry.foot.top - 0.5);
-  expect(geometry.mac.bottom, 'the Mac link sits inside the exit row').toBeLessThanOrEqual(geometry.foot.bottom + 0.5);
+  await expect(nav.locator('a, button'), 'the room header holds the brand and the theme icon only').toHaveCount(2);
+  const commerce = page.locator('#room a[href*="buy"]:visible, #room a[href*="download"]:visible');
+  const foot = page.locator('#room .paper-foot');
+  await expect(foot.locator('a'), 'the footer carries no link').toHaveCount(0);
+  await expect(foot.locator('#exit')).toBeVisible();
+  await expect(foot.locator('#room-count')).toBeVisible();
+  await expect(commerce, 'rest: nothing to buy').toHaveCount(0);
+  await page.keyboard.insertText('A room with nothing to buy.');
+  await expect(room).toHaveAttribute('data-phase', 'typing');
+  await expect(commerce, 'typing: nothing to buy').toHaveCount(0);
+  await page.clock.fastForward(5500);
+  await expect(room).toHaveAttribute('data-phase', 'warn');
+  await expect(commerce, 'warn: nothing to buy').toHaveCount(0);
+  await page.clock.fastForward(3000);
+  await expect(room).toHaveAttribute('data-phase', 'wipe');
+  await expect(commerce, 'wipe: nothing to buy').toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'the room never scrolls sideways').toBeLessThanOrEqual(0);
 });
 
 // The grid: the landing composes its single-column objects inside the header's container (`.wrap`, 1120 px

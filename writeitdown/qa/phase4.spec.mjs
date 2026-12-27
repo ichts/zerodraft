@@ -1108,12 +1108,12 @@ test('the kept screen offers one route to the app, and the writing screen none',
   expect(focused.top, 'the ring is not laid over the pill row above it').toBeGreaterThan(kept.actions.bottom);
   await capture(page, info, 'kept-app-link');
   // A sheet too short for the payoff block and one line of the returned draft leaves the app row out
-  // and keeps the draft line; the room's own Mac link still offers the app there.
+  // and keeps the draft line; the room has no other route to the app (D-137).
   await page.setViewportSize({ width: 844, height: 390 });
   await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   await page.clock.fastForward(100);
   expect(await page.locator(`${link}:visible`).count(), 'a 390 px sheet keeps its draft line instead').toBe(0);
-  expect(await page.locator('#room a[href="download/"]:visible').count(), 'the room still offers the app').toBeGreaterThan(0);
+  expect(await page.locator('#room a[href*="download"]:visible').count(), 'no other app link stands in').toBe(0);
   await page.setViewportSize(info.project.use.viewport);
   await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   await page.clock.fastForward(100);
@@ -1627,17 +1627,10 @@ test('nothing in the room can throw a live draft away in one act', async ({ page
   const text = await editor(page).inputValue();
   // The warning names the act this width can perform.
   await expect(page.locator('#exit')).toHaveText((await touchInput(page)) ? 'Exit' : 'Esc to exit');
-  // Every link in the room but the brand leaves this document alone, so no click can take the draft down.
+  // While a draft is live the room offers no link but the brand, so no click can take the draft down (D-137).
   const links = await page.evaluate(() => [...document.querySelectorAll('#room a[href]:not(#room-brand)')]
-    .map(link => ({ href: link.getAttribute('href'), target: link.target, rel: link.rel })));
-  expect(links.filter(link => link.href === 'download/').length, 'the room still offers the app').toBeGreaterThan(0);
-  for (const link of links) {
-    expect(link.target, `${link.href} opens beside the room, not over it`).toBe('_blank');
-    expect(link.rel, link.href).toContain('noopener');
-  }
-  // In the room the header Buy steps back to the quiet pill (D-115): no ink fill beside the writing.
-  const fill = await page.locator('#room .nav-buy').evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(fill, 'the room Buy carries no fill').toBe('rgba(0, 0, 0, 0)');
+    .filter(link => link.getClientRects().length).map(link => link.getAttribute('href')));
+  expect(links, 'no link but the brand while writing').toEqual([]);
   // The brand is the same act as EXIT: the first click arms the confirmation and keeps the draft.
   await page.locator('#room-brand').click();
   await expect(page.locator('#room')).toBeVisible();

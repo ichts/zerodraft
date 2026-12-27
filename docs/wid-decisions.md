@@ -2967,3 +2967,19 @@ first-screen position, the ink, the underline and the absence of a pill all stay
   real-window `qa-window.sh` and `dmg-journey.sh`, which now name the sentence each exit expects.
 - Supersedes: the single exit sentence of D-061, D-067 and the Mac case 26 in the states with nothing to lose; the two
   acts stand.
+
+## D-137: the writing room sells nothing
+
+- Date: 2026-12-27. Captain: "搞" on board card #266 (the Carbon High threshold audit, first finding): the web room
+  showed `Buy` and `Download for Mac` beside the writing, and the phone put `Download for Mac` in the exit row. The Mac
+  room carries no commercial control; the web room now matches it.
+- Decision: inside `#room` the header holds the brand (the two-act exit of D-061) and the theme icon only, and the
+  paper's footer holds `Esc to exit` (or `Exit`), the confirmation row and the count. No Buy, no download link, no
+  footer link in the rest, typing, warning or stopped phases. The kept screen's one route to the app is D-138's.
+  The door's grow slides the room's theme icon from the landing's theme icon, now that the two header rows differ.
+- What stays: the live count (`Type to begin` / `N words`), the landing demo and its door, the 5 to 8 second wash and
+  the 3-2-1 numeral.
+- Tests: `qa/shell.spec.mjs` "the writing room sells nothing" (both widths, four phases), `qa/phase4.spec.mjs`
+  "nothing in the room can throw a live draft away in one act" (no link but the brand while writing),
+  `qa/door-grow.spec.mjs` (the theme icon starts on the landing's).
+- Supersedes: D-115's quiet room Buy pill, Q-01's phone rule that moved the Mac link into the exit row.

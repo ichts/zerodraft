@@ -197,7 +197,6 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
    a pseudo-element, the way the theme button's does. */
 .home .nav-buy{position:relative;background:var(--ink) padding-box;color:var(--on-ink);border-color:transparent}
 .home .nav-buy::after{content:"";position:absolute;inset:-5px 0}
-.home .room-nav .nav-buy{background:transparent;color:var(--ink);border-color:var(--hair)}
 /* A control that is working looks like it is working: the pressed-looking state is reserved for the press. */
 .home .btn:disabled{opacity:.6;cursor:progress}
 .home .btn:disabled:hover{transform:none}
@@ -406,8 +405,8 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
 .room.home{min-height:0;--script:var(--t-write);--lh:var(--lh-write);font:400 var(--t-ui)/1.5 var(--sans)}
 .room-nav{flex:none;padding:0 calc(var(--gut) - var(--room-gut))}
 .room .mini-link{display:inline-flex;align-items:center;min-height:44px;padding:0}
-/* One footer style (D-090): the exit label, the count and the phone's Mac link share size, weight, tracking and colour, sentence case, one baseline. */
-.room .paper-foot :is(.mini-link,.count,.room-mac){font:400 var(--t-small)/1.6 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--paper-quiet)}
+/* One footer style (D-090): the exit label and the count share size, weight, tracking and colour, sentence case, one baseline. */
+.room .paper-foot :is(.mini-link,.count){font:400 var(--t-small)/1.6 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--paper-quiet)}
 @media(hover:hover){.room .paper-foot #exit:hover{color:var(--ink)}}
 .room .paper-foot{gap:12px;left:22px;right:22px;bottom:16px;align-items:center}
 @media(max-width:767px){
@@ -481,13 +480,6 @@ button{border:0;border-radius:0;background:none;color:inherit;cursor:pointer}
      floor: 182 px beside 192 px reads as a near-miss, and equal widths read as one deliberate column.
      The ghost still looks secondary by its own surface and colour, not by being narrower. */
   .home #buy .doc-actions>.btn-ghost{min-width:var(--copy-floor)}
-}
-/* Q-01: on a phone the room's nav keeps the mark and the theme icon only, and the Mac link moves down into
-   the exit row, so nothing in the header competes with the clock. */
-.room .room-mac{display:none}
-@media(max-width:767px){
-  .room-nav .btn-quiet{display:none}
-  .room .paper-foot .room-mac{display:inline-flex;align-items:center;min-height:44px;padding:0}
 }
 
 /* ---------- Text wrapping and corner shape: global switches ----------

@@ -341,7 +341,7 @@ let growUntil = 0;
 // fade run; the room's layout is final from the first frame, so the editor is live at once.
 function boxes() {
   const rect = selector => document.querySelector(selector)?.getBoundingClientRect();
-  return { paper: rect('#landing #paper'), brand: rect('#landing .home-nav .brand'), end: rect('#landing .home-nav .nav-end') };
+  return { paper: rect('#landing #paper'), brand: rect('#landing .home-nav .brand'), theme: rect('#landing .home-nav [data-theme-toggle]') };
 }
 
 const inView = r => r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
@@ -363,7 +363,7 @@ function growInto(from) {
     growing.push(el.animate([{ opacity: 0 }, { opacity: end }],
       { duration: GROW_MS * 0.7, delay: GROW_MS * 0.3, easing: 'ease-out', fill: 'backwards' }));
   }
-  for (const [selector, was] of [['.room-nav .brand', from.brand], ['.room-nav .nav-end', from.end]]) {
+  for (const [selector, was] of [['.room-nav .brand', from.brand], ['.room-nav [data-theme-toggle]', from.theme]]) {
     const el = room.querySelector(selector);
     const now = el.getBoundingClientRect();
     if (!inView(was) || !now.width) continue;

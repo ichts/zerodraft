@@ -253,9 +253,9 @@ test('landing: Paper in light - headline, demo card, one room button, sections, 
   await expect(hero.locator('h1 .l1')).toHaveCSS('font-family', /^"?Allo/);
   await expect(hero.locator('p.sub'), 'the subheadline carries the rule in the captain\'s words').toHaveText('Write It Down is a forward-only writing timer for people who get stuck rewriting their first sentence.');
   const families = await page.evaluate(() => [...new Set([...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '')))]);
-  // The tool's Allo, the hand accent and the paper's writing face (the demo's draft, D-132).
+  // The tool's Allo, the hand accent and the paper's writing face (the demo's draft, D-132); a Fallback face may draw before they land.
   expect(families.sort(), 'only the site faces load').toEqual(expect.arrayContaining(['Allo', 'Reenie Beanie', 'Write It Down Draft']));
-  expect(families.every(f => ['Allo', 'Reenie Beanie', 'Write It Down Draft'].includes(f)), families.join(', ')).toBe(true);
+  expect(families.every(f => ['Allo', 'Reenie Beanie', 'Write It Down Draft', 'Allo Fallback', 'Write It Down Draft Fallback'].includes(f)), families.join(', ')).toBe(true);
   const ink = await hero.evaluate(h => {
     const probe = document.createElement('i');
     probe.style.color = getComputedStyle(h).getPropertyValue('--red');

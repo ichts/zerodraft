@@ -235,7 +235,9 @@ PRD 是看板 #266 的卡片正文（5 块改动加交付门禁）。不部署�
 
 顾问 (a)（agy gemini-4-carbon-high，P-a-r1）：有风险。采纳：字体栈先改；保留页三条合并；封舱后 `.room-nav .nav-end` 只剩主题钮，`growInto` 按左边缘位移会让它横飞，改为按右边缘；导流行放眉批末行（按钮之下左对齐），不在收据与按钮之间留洞；`#restart` 确认与退出确认共用 `#exit-hint`，互清定时器；首卡标题改为两端都成立的 `Start a timer`；`local()` 把 Arial 放首位；`text-autospace` 会继承，只写在 `.kept-text`；改 `tokens.css` 后重导 `tokens.json`；`&nbsp;` 不得破坏 `buy.html` / `mac.html` 授权句逐字一致和 FAQ 与 JSON-LD 一致。P-A4 首卡标题据此改为 `Start a timer`。
 
-- [ ] 74. 字体防跳：`build-fonts.py` 与 `fonts.css` 生成 Allo / Write It Down Draft 的 `size-adjust` 本地 fallback，接入 `tokens.css` 字体栈，重导 `tokens.json`；`site.css` 根级 `font-synthesis:none`；断言 `#editor` / `.editor-ink` 的 `text-autospace` 不是 `normal`。
+- [x] 74. 字体防跳：`build-fonts.py` 与 `fonts.css` 生成 Allo / Write It Down Draft 的 `size-adjust` 本地 fallback，接入 `tokens.css` 字体栈，重导 `tokens.json`；`site.css` 根级 `font-synthesis:none`；断言 `#editor` / `.editor-ink` 的 `text-autospace` 不是 `normal`。
+  - fallback 实测（本地 Arial，英文字母频率加权平均字宽）：Allo 105.35%、Draft 121.48%；卡片的 102.4% / 127.4% 无法复现。草稿 fallback 排在 `var(--cjk)` 之后，保住 CJK 排第二的既有断言。新测试：拒绝 woff2 时两栈宽度与正式字体差小于 4%（无 fallback 时失败）；编辑器与墨迹层不开 autospace、根级无合成（去掉改动时失败）。`mac.spec` 允许加载列表补两张 fallback 面（需求变更）。
+  - Gemini 审查（agy，T74-r1 打回：注释超 1 行、autospace 断言会被 undefined 放过、漏 Draft 加载状态、缺 font-synthesis 断言；T74-r2 通过）。
 - [ ] 75. 写作室封舱：`#room` 去掉 `.room-nav` 的 `Buy`、`Download for Mac` 与纸脚 `.room-mac`；进门动画的主题钮按右边缘对齐；字数角标、演示、进门按钮、5-8 秒暗沉与 3-2-1 不动。
 - [ ] 76. 保留页方向 D（合并原 75-77）：去掉可见大标题（留 `.sr-only`）；`kept` 相隐藏 `.chrome-row` 与 `.bar`；顶部眉批条（62ch，左收据，右 36px `Copy text` / `Begin again`，500 字重，0 字距，仅 `:focus-visible` 焦点环，宽度锁最宽标签）；`.room-primary/.room-secondary` 500/0；`.kept-text` 左对齐、写作字体 20-21px、行高 1.7、62ch、`text-autospace:normal`；`.kept-scroll` 溢出时按滚动余量上下渐隐；未复制前 `Begin again` 二次确认（2 秒，`#exit-hint` + `#status`，按钮不变，鼠标与触屏两句）；复制后一键重开；`Copied` 后眉批末行浮出 `Want 5&nbsp;to 30&nbsp;minutes? Get the Mac app`，之前零推销，极矮视口 `data-kept-app="false"` 让位；`status-slot.js` 清理失效变量。新增测试。
 - [ ] 77. 落地页去重：删 `#core`；`How it works` 卡片改为 `<h3>` 短标题 + 说明 `<p>`（19-20px/540/1.2/-0.01em，下距 6px；15.5-16px/400/1.55/0，`--mute`），只作用于 `.card .txt`；首屏 61% 门禁不变。

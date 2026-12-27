@@ -4,6 +4,7 @@
    writes, and Reenie Beanie (fonts/OFL-ReenieBeanie.txt) for the landing's hand accent (D-125, D-132). No face is fetched from another host; Paper Mono sets literal strings (a license key) only. */
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{font-synthesis:none}
 html.in-trial,html.in-trial body{height:100%;overflow:hidden}
 body{background:var(--wall);color:var(--ink)}
 /* Every shipped page takes the shared tokens and shell; .page-a maps the page canvas. */

@@ -209,3 +209,52 @@ test('a license key is set in Paper Mono', async ({ page }) => {
   expect(read.loaded, 'the site serves Paper Mono').toBe(true);
 });
 
+
+// One sentence per stack, woff2 refused (the Fallback faces draw) and loaded: the swap must not change its width.
+test('the fallback faces hold the width of the faces they stand in for', async ({ page }) => {
+  const sample = 'Keep typing or lose every word. The quick brown fox jumps over the lazy dog, 1 minute 14 words.';
+  const measure = () => page.evaluate(async text => {
+    await document.fonts.ready;
+    const width = stack => {
+      const probe = document.createElement('span');
+      probe.style.cssText = `position:fixed;left:0;top:0;white-space:nowrap;font:400 28px ${getComputedStyle(document.body).getPropertyValue(stack)}`;
+      probe.textContent = text;
+      document.body.append(probe);
+      const w = probe.getBoundingClientRect().width;
+      probe.remove();
+      return w;
+    };
+    const faces = Object.fromEntries([...document.fonts].map(face => [face.family.replace(/"/g, ''), face.status]));
+    return { sans: width('--sans'), write: width('--write'), faces };
+  }, sample);
+  await page.route(/\.woff2$/, route => route.abort());
+  await page.goto('buy.html');
+  await page.evaluate(() => Promise.all(['Allo Fallback', 'Write It Down Draft Fallback'].map(f => document.fonts.load(`400 28px "${f}"`))));
+  const local = await page.evaluate(() => new FontFace('local-probe', "local('Arial'),local('Helvetica Neue'),local('Segoe UI')").load().then(() => true, () => false));
+  test.skip(!local, 'this host has none of the local faces the fallback names (Arial, Helvetica Neue, Segoe UI)');
+  const refused = await measure();
+  expect([refused.faces.Allo, refused.faces['Write It Down Draft']], 'both faces were refused').not.toContain('loaded');
+  expect([refused.faces['Allo Fallback'], refused.faces['Write It Down Draft Fallback']], 'both fallback faces resolve').toEqual(['loaded', 'loaded']);
+  await page.unroute(/\.woff2$/);
+  await page.goto('buy.html');
+  await page.evaluate(() => Promise.all(['Allo', 'Write It Down Draft'].map(f => document.fonts.load(`400 28px "${f}"`))));
+  const loaded = await measure();
+  expect([loaded.faces.Allo, loaded.faces['Write It Down Draft']], 'both faces loaded').toEqual(['loaded', 'loaded']);
+  for (const stack of ['sans', 'write']) {
+    expect(Math.abs(refused[stack] / loaded[stack] - 1), `${stack}: fallback ${refused[stack]} px vs face ${loaded[stack]} px`).toBeLessThan(0.04);
+  }
+});
+
+// The transparent textarea and its ink layer must lay out alike, so neither takes text-autospace; no face is synthesised.
+test('the room editor and its ink layer never take text-autospace, and no page synthesises a face', async ({ page }) => {
+  await page.goto('index.html#trial');
+  const read = await page.evaluate(() => ({
+    supported: CSS.supports('text-autospace', 'normal'),
+    spacing: ['#editor', '.editor-ink'].map(s => getComputedStyle(document.querySelector(s)).textAutospace),
+    synthesis: getComputedStyle(document.documentElement).fontSynthesis,
+  }));
+  expect(read.supported, 'this browser knows text-autospace, so the check is real').toBe(true);
+  expect(read.spacing.every(value => typeof value === 'string' && value !== ''), `editor/ink text-autospace: ${read.spacing}`).toBe(true);
+  expect(read.spacing, 'neither the editor nor its ink layer autospaces').not.toContain('normal');
+  expect(read.synthesis).toBe('none');
+});

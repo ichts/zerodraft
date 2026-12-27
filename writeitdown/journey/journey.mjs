@@ -351,20 +351,26 @@ async function run(size, browser) {
       }
       await page.locator('#kept').waitFor({ state: 'visible', timeout: 5000 });
       ok(Date.now() - started >= 60000, 'session finished before sixty seconds');
-      ok(await roomClock() === 0, 'clock did not reach zero');
+      ok((await page.locator('#room-clock').textContent()).trim() === '0:00', 'clock did not reach zero');
+      ok(await page.locator('#room .chrome-row').evaluate(e => getComputedStyle(e).visibility) === 'hidden', 'the frozen 0:00 is still on the kept sheet');
       // The kept draft is the typed stream: it invents nothing, and it holds every character typed while
       // the room still had time on its clock.
       const kept = await page.locator('#kept-text').textContent();
       ok(confirmed > 0, 'no keystroke was confirmed before the deadline');
       ok(kept.length <= typed.length, `kept ${kept.length} characters, more than the ${typed.length} typed`);
       ok(kept.startsWith(typed.slice(0, confirmed)), `kept ${kept.length} characters, missing one of the first ${confirmed} typed`);
-      ok(/^1 minute\. \d+ words?\.$/.test(await page.locator('#receipt').innerText()), 'kept receipt missing');
+      ok(/^1\s+minute · \d+\s+words? · Nothing here is saved\.$/.test(await page.locator('#receipt').innerText()), 'kept receipt missing');
+      ok(!await page.locator('#kept a[href="download/?from=kept"]').isVisible(), 'the kept paper sells before Copied');
+      await page.locator('#restart').click();
+      ok(await page.locator('#room').getAttribute('data-phase') === 'kept' && await page.locator('#kept-text').textContent() === kept, 'one Begin again press threw an uncopied draft away');
+      ok(/^(Click|Tap) Begin again once more to discard without copying\.$/.test((await page.locator('#exit-hint').innerText()).trim()), 'the discard confirmation is missing');
       ok(await page.getByRole('button', { name: 'Copy text', exact: true }).isVisible(), 'Copy text missing');
       await page.evaluate(() => navigator.clipboard.writeText('journey clipboard sentinel'));
       await page.locator('#copy').click();
       await page.getByRole('button', { name: 'Copied', exact: true }).waitFor({ state: 'visible' });
       const copied = await page.evaluate(() => navigator.clipboard.readText());
       ok(copied === kept, 'clipboard differs from the finished draft');
+      ok(await page.locator('#kept a[href="download/?from=kept"]').isVisible(), 'Copied did not bring the Mac app route');
       const touch = await page.evaluate(() => matchMedia('(hover: none), (any-pointer: coarse)').matches);
       await page.locator('#exit').click();
       ok((await page.locator('#exit').innerText()).trim() === (touch ? 'Exit' : 'Esc to exit'), 'exit control missing');
@@ -419,7 +425,7 @@ async function run(size, browser) {
       ok(Math.abs(stopped.anchor - 0.33) < 0.005, `the group midpoint sits at ${(stopped.anchor * 100).toFixed(2)}% of the sheet`);
       ok(Math.abs(stopped.gapLine - 9) < 0.5, `headline to line is ${stopped.gapLine}`);
       ok(Math.abs(stopped.gapButton - 24) < 0.5, `line to button is ${stopped.gapButton}`);
-      ok(stopped.pill.height === 48 && stopped.pill.font === '15px' && stopped.pill.weight === '600'
+      ok(stopped.pill.height === 48 && stopped.pill.font === '15px' && stopped.pill.weight === '500'
         && stopped.pill.padX === 20, `the pill is ${JSON.stringify(stopped.pill)}`);
       ok(stopped.clock === 'hidden' && stopped.bar === 'hidden', 'the session chrome is still on the stopped sheet');
       await page.keyboard.press('Enter');

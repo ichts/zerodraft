@@ -2983,3 +2983,31 @@ first-screen position, the ink, the underline and the absence of a pill all stay
   "nothing in the room can throw a live draft away in one act" (no link but the brand while writing),
   `qa/door-grow.spec.mjs` (the theme icon starts on the landing's).
 - Supersedes: D-115's quiet room Buy pill, Q-01's phone rule that moved the Mac link into the exit row.
+
+## D-138: the kept screen is the draft, with a colophon above it
+
+- Date: 2026-12-27. Captain: "搞" on board card #266 (direction D of the kept-screen study, Artifact `de8b6e90`, and
+  the Carbon High audit's second finding).
+- Decision: on the web kept screen the draft is the page. The 48 px `You wrote it down.` stays for a screen reader only,
+  and the frozen `0:00` and the bar leave the sheet as they do on the stopped screen. One colophon row sits on the
+  draft's own 62ch column, left-aligned: the receipt `1 minute · 14 words · Nothing here is saved.` (it absorbs the
+  old caption) on the left, the 36 px `Copy text` and `Begin again` pills (500, no tracking, a ring only on keyboard
+  focus, `Copy text` still holding its widest label's width, D-059) on the right, wrapping under the receipt on a
+  phone. The draft is left-aligned in the draft face at 21 px (20 px on a phone) on a 1.7 leading with
+  `text-autospace: normal`, which the live editor and its ink layer never take; it fades at an edge only where more
+  text waits beyond that edge.
+- Begin again on a kept draft that was not copied (never pressed, or `Try copy again`) takes two presses inside 2 s:
+  the first shows `Click Begin again once more to discard without copying.` (touch: `Tap Begin again once more to
+  discard without copying.`) on the footer's confirmation row and in the live region, and changes nothing else.
+  Escape and Begin again share that one row: arming either disarms the other. After `Copied`, one press starts again.
+- The kept paper sells nothing before `Copied`. After it, the colophon's last row shows `Want 5 to 30 minutes? Get the
+  Mac app` (the link to `download/?from=kept`, new tab, `noopener`). The row's space is held from the start, so its
+  arrival moves no control; a sheet that cannot hold it and one draft line drops it (`data-kept-app="false"`).
+- Sentence-case pills (`.room-primary`, `.room-secondary`) are 500 with no tracking everywhere, the stopped screen's
+  48 px `Begin again` included.
+- Tests: `qa/kept.spec.mjs` (the route after Copied only, the two-press discard and its interplay with Escape and a
+  failed copy, the draft face, the edge fades, the chrome off), `qa/phase4.spec.mjs` (the receipt, the pills, the
+  column, the keyboard-only ring, the sheets that keep a draft line), `qa/paper.spec.mjs` (7:1 for the app line),
+  `journey/journey.mjs` (one press keeps an uncopied draft; the route after Copied).
+- Supersedes: the web half of D-062's caption (the receipt carries it), D-083's always-present `Mac app` row, and
+  the centred kept block. The Mac kept screen (case 39) is unchanged until the Mac lane takes this.

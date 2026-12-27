@@ -11,7 +11,7 @@
 // geometry dirty (resize, font load, route or visibility change), so the 50 ms render can
 // ask for it without forcing style or layout reads when nothing changed.
 
-// Paper heights below this use the compact result typography. The reservation of
+// Paper heights below this use the compact result spacing. The reservation of
 // the confirmation row is handled in the placement, not in this threshold.
 const COMPACT_BELOW = 480;
 
@@ -38,7 +38,7 @@ const ink = (() => {
 })();
 
 // The kept screen shows the returned draft, so it owes the writer at least one full line
-// of it. Its fixed block (title, receipt, controls) and the confirmation row reserved above
+// of it. Its fixed block (receipt, controls, app line) and the confirmation row reserved above
 // the footer are measured, not assumed: a fallback font that wraps one of them taller would
 // otherwise eat the draft's only line, which is what the Linux runner did at 320 px (a
 // two-line confirmation reservation left 30.4 px of a 33.6 px line). The kept screen's own
@@ -46,7 +46,7 @@ const ink = (() => {
 // fits, so a comfortable sheet keeps its designed rhythm. A fixed block taller than the line
 // they can give crushes the draft to zero height before they are asked; the gap shrink is
 // what recovers it, so only the screen not being rendered (hidden) skips the measurement.
-const KEPT_GAPS = [['.kept-scroll', '--kept-scroll-gap'], ['.kept-note', '--kept-note-gap'], ['.kept-actions', '--kept-actions-gap'], ['.kept-receipt', '--kept-receipt-gap']];
+const KEPT_GAPS = [['.kept-scroll', '--kept-scroll-gap', 'marginTop'], ['.kept-head', '--kept-head-gap', 'rowGap']];
 
 // The kept screen's measurements all start from the draft it returned: the scroll box the draft
 // lives in and the line the rendered face gives it. A screen that is not rendered has no box to
@@ -59,11 +59,10 @@ function keptDraft(paper) {
   return line > 0 ? { scroll, line } : null;
 }
 
-// The app row under the action row is the one member of the kept block the writer did not earn
+// The app line under the action row is the one member of the kept block the writer did not earn
 // with their minute, so it is the first thing to go: a sheet that cannot hold both it and one
-// draft line keeps the line and the block's own rhythm, and the row steps out. The decision is
-// taken from the layout with the row shown, so it reads the same whichever state the sheet is in
-// and cannot flip between placements.
+// draft line keeps the line and the block's own rhythm, and the line steps out. The decision is
+// taken from the layout with the line's row held (copied or not), so it cannot flip on the press.
 function placeAppRow(paper) {
   if (!paper.querySelector('.kept-app')) return;
   const draft = keptDraft(paper);
@@ -77,12 +76,12 @@ function keepDraftLine(paper) {
   const draft = keptDraft(paper);
   if (!draft) return;
   const { scroll, line } = draft;
-  for (const [selector, name] of KEPT_GAPS) {
+  for (const [selector, name, property] of KEPT_GAPS) {
     const short = line - scroll.getBoundingClientRect().height;
     if (short <= 0.5) return;
     const el = paper.querySelector(selector);
     if (!el) continue;
-    const gap = parseFloat(getComputedStyle(el).marginTop) || 0;
+    const gap = parseFloat(getComputedStyle(el)[property]) || 0;
     if (gap <= 0) continue;
     paper.style.setProperty(name, `${Math.max(0, gap - short)}px`);
   }
@@ -193,14 +192,11 @@ export function statusSlot({ paper, line, pitches, numeral, caption, block }) {
       const keptBottom = Math.max(0, compact
         ? paperHeight - footerTop + gap
         : hintTop != null ? paperHeight - hintTop + gap : paperHeight - footerTop - 24);
-      const compactVars = ['--kept-title', '--kept-receipt-gap', '--kept-note-gap', '--kept-actions-gap', '--kept-scroll-gap'];
-      paper.style.setProperty('--kept-top', `${compact ? 8 : 72}px`);
+      const compactVars = ['--kept-head-gap', '--kept-scroll-gap'];
+      paper.style.setProperty('--kept-top', `${compact ? 8 : 40}px`);
       paper.style.setProperty('--kept-bottom', `${keptBottom}px`);
       if (compact) {
-        paper.style.setProperty('--kept-title', 'var(--t-kept-compact)');
-        paper.style.setProperty('--kept-receipt-gap', '6px');
-        paper.style.setProperty('--kept-note-gap', '6px');
-        paper.style.setProperty('--kept-actions-gap', '8px');
+        paper.style.setProperty('--kept-head-gap', '6px');
         paper.style.setProperty('--kept-scroll-gap', '4px');
       } else {
         compactVars.forEach(name => paper.style.removeProperty(name));

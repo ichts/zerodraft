@@ -25,6 +25,11 @@ const EXIT_HINT = {
 };
 // Nothing to lose (no words yet, or the draft already wiped): the second act still guards a slip, the words say only that (D-136).
 const EXIT_HINT_NOTHING = { keyboard: 'Press Esc again to leave.', touch: 'Tap EXIT again to leave.' };
+// A kept draft that was never copied takes two presses of Begin again to throw away, on the exit's own row (D-138).
+const DISCARD_HINT = {
+  keyboard: 'Click Begin again once more to discard without copying.',
+  touch: 'Tap Begin again once more to discard without copying.'
+};
 const WARNING = 'Keep typing or the draft is deleted.';
 // The first refused delete of a session names the rule once, centred just under the line being written,
 // for two seconds (D-100 moves D-077's notice out of the footer); later refusals only shake.
@@ -41,7 +46,8 @@ let state = fresh();
 let compositionBase = null;
 let copyGeneration = 0;
 let exitArmedAt = null;
-let exitTimer = 0;
+let discardArmedAt = null;
+let confirmTimer = 0;
 let barAnimation = null;
 let barStarted = null;
 let barSteppedAt = -Infinity;
@@ -170,7 +176,7 @@ function render(now = performance.now()) {
   room.dataset.phase = state.phase;
   // A confirmation armed just before the wipe must not keep saying the draft will be deleted (D-136).
   if (exitArmedAt !== null && previous !== state.phase) hintSlot.textContent = hintFor();
-  if (previous !== state.phase) slot.invalidate();
+  if (previous !== state.phase) { syncExitCopy(); slot.invalidate(); }
   // A session that ends (wipe or kept) is spent and takes its note with it; the next one earns its own.
   if (previous !== state.phase && (state.phase === 'wipe' || state.phase === 'kept')) refusalNoticed = false;
   // The warning numeral owns the space under the line, so a note still showing steps aside.
@@ -219,8 +225,9 @@ function render(now = performance.now()) {
     compositionBase = null;
     $('kept-text').textContent = state.text;
     const minutes = Math.max(Math.round((state.ended - state.started) / 60000), 1);
-    $('receipt').textContent = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}. ${words}.`;
+    $('receipt').textContent = `${minutes}\u00a0${minutes === 1 ? 'minute' : 'minutes'} · ${words.replace(' ', '\u00a0')} · Nothing here is saved.`;
     placeStatus();
+    fadeKeptEdges();
     announce('You wrote it down. Copy your text before you leave. Nothing is saved.');
     $('copy').focus({ preventScroll: true });
   }
@@ -278,22 +285,34 @@ function deny(event) {
   render();
 }
 
+// The kept draft fades at an edge only where more text waits beyond it, so the first line is never dimmed.
+function fadeKeptEdges() {
+  const scroll = $('kept-scroll');
+  scroll.dataset.fadeTop = String(scroll.scrollTop > 0);
+  scroll.dataset.fadeBottom = String(scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 1);
+}
+
 function endCaret() {
   editor.setSelectionRange(editor.value.length, editor.value.length);
 }
 
+// The footer's one confirmation row serves both two-act controls, so clearing it disarms both.
 function clearExitHint() {
   exitArmedAt = null;
-  clearTimeout(exitTimer);
+  discardArmedAt = null;
+  clearTimeout(confirmTimer);
+  if ($('status').textContent === hintSlot.textContent) $('status').textContent = '';
   hintSlot.textContent = '';
 }
 
 // The control and its confirmation wear this input's wording. The confirmation's reserved footer
 // row is measured from data-hint, so it follows the copy instead of assuming the desktop one.
 function syncExitCopy() {
-  $('exit').textContent = touchInput.matches ? EXIT_LABEL.touch : EXIT_LABEL.keyboard;
-  hintSlot.dataset.hint = touchInput.matches ? EXIT_HINT.touch : EXIT_HINT.keyboard; // the row is reserved for the longer sentence
+  const input = touchInput.matches ? 'touch' : 'keyboard';
+  $('exit').textContent = EXIT_LABEL[input];
+  hintSlot.dataset.hint = state.phase === 'kept' ? DISCARD_HINT[input] : EXIT_HINT[input]; // the longest sentence this phase can show
   if (exitArmedAt !== null) hintSlot.textContent = hintFor();
+  if (discardArmedAt !== null) hintSlot.textContent = DISCARD_HINT[input];
 }
 
 // Escape, EXIT and the brand are one act, and it takes two of them: the first arms the inline
@@ -301,10 +320,21 @@ function syncExitCopy() {
 // leave in one act, so a thumb cannot throw a live draft away (D-061).
 function requestExit() {
   if (exitArmedAt !== null && performance.now() - exitArmedAt <= CONFIRM_MS) { clearExitHint(); exit(); return; }
+  clearExitHint();
   exitArmedAt = performance.now();
   hintSlot.textContent = hintFor();
-  clearTimeout(exitTimer);
-  exitTimer = setTimeout(clearExitHint, CONFIRM_MS);
+  confirmTimer = setTimeout(clearExitHint, CONFIRM_MS);
+}
+
+// Begin again on a kept draft: one press once the text is copied, two inside CONFIRM_MS before that (D-138).
+function requestRestart() {
+  const unsaved = state.phase === 'kept' && $('kept').dataset.copied !== 'true';
+  if (!unsaved || (discardArmedAt !== null && performance.now() - discardArmedAt <= CONFIRM_MS)) { restart(); return; }
+  clearExitHint();
+  discardArmedAt = performance.now();
+  hintSlot.textContent = DISCARD_HINT[touchInput.matches ? 'touch' : 'keyboard'];
+  announce(hintSlot.textContent);
+  confirmTimer = setTimeout(clearExitHint, CONFIRM_MS);
 }
 
 function reset() {
@@ -319,6 +349,7 @@ function reset() {
   editor.value = '';
   $('kept-text').textContent = '';
   $('receipt').textContent = '';
+  $('kept').dataset.copied = 'false';
   $('copy-label').textContent = 'Copy text';
   $('status').textContent = '';
   render();
@@ -572,7 +603,7 @@ $('exit').addEventListener('click', requestExit);
 // confirmation as EXIT, the second returns to the landing. Never a one-click navigation.
 $('room-brand').addEventListener('click', event => { event.preventDefault(); requestExit(); });
 $('begin-again').addEventListener('click', restart);
-$('restart').addEventListener('click', restart);
+$('restart').addEventListener('click', requestRestart);
 paper.addEventListener('pointerdown', event => {
   if (state.phase === 'kept' || event.target.closest('button, a, textarea, input, select, label')) return;
   event.preventDefault();
@@ -611,6 +642,8 @@ $('copy').addEventListener('click', async () => {
   }
   if (generation !== copyGeneration) return;
   $('copy-label').textContent = copied ? 'Copied' : 'Try copy again';
+  $('kept').dataset.copied = String(copied);
+  if (copied && discardArmedAt !== null) clearExitHint();
   announce(copied ? 'Copied.' : 'Copy failed. Select your kept text and copy it manually.');
 });
 
@@ -638,9 +671,10 @@ function sizeCopyFloor() {
   if (widest > 0) label.style.setProperty('--copy-floor', `${Math.ceil(widest)}px`);
 }
 
-window.addEventListener('resize', () => { syncExitCopy(); sizeCopyFloor(); slot.invalidate(); fitEditor(); placeStatus(); });
-window.visualViewport?.addEventListener('resize', () => { syncExitCopy(); sizeCopyFloor(); slot.invalidate(); fitEditor(); placeStatus(); });
-document.fonts.ready.then(() => { syncExitCopy(); sizeCopyFloor(); slot.invalidate(); fitEditor(); placeStatus(); });
+$('kept-scroll').addEventListener('scroll', fadeKeptEdges, { passive: true });
+window.addEventListener('resize', () => { syncExitCopy(); sizeCopyFloor(); slot.invalidate(); fitEditor(); placeStatus(); fadeKeptEdges(); });
+window.visualViewport?.addEventListener('resize', () => { syncExitCopy(); sizeCopyFloor(); slot.invalidate(); fitEditor(); placeStatus(); fadeKeptEdges(); });
+document.fonts.ready.then(() => { syncExitCopy(); sizeCopyFloor(); slot.invalidate(); fitEditor(); placeStatus(); fadeKeptEdges(); });
 touchInput.addEventListener('change', () => { syncExitCopy(); slot.invalidate(); placeStatus(); });
 reduced.addEventListener('change', tick);
 window.addEventListener('hashchange', backOut);

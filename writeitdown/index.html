@@ -162,15 +162,14 @@
         <div class="editor-ink" id="editor-ink" aria-hidden="true"></div>
       </div>
     </div>
-    <div id="kept" hidden>
+    <div id="kept" data-copied="false" hidden>
+      <h1 class="sr-only">You wrote it down.</h1>
       <div class="kept-head">
-        <h1>You wrote it down.</h1>
         <p class="kept-receipt" id="receipt"></p>
         <div class="kept-actions"><button class="room-primary" id="copy" type="button"><span id="copy-label">Copy text</span></button><button class="room-secondary" id="restart" type="button">Begin again</button></div>
-        <a class="kept-app" href="download/?from=kept" target="_blank" rel="noopener">Mac app</a>
-        <p class="kept-note" id="kept-note">Nothing here is saved. Copy it before you leave.</p>
+        <p class="kept-app">Want 5 to 30&nbsp;minutes? <a href="download/?from=kept" target="_blank" rel="noopener">Get the Mac app</a></p>
       </div>
-      <div class="kept-scroll"><div class="kept-text" id="kept-text"></div></div>
+      <div class="kept-scroll" id="kept-scroll"><div class="kept-text" id="kept-text"></div></div>
     </div>
     <div class="danger" id="room-danger" aria-hidden="true" hidden>
       <div class="numeral" id="room-numeral"></div>

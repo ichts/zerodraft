@@ -113,7 +113,7 @@ test('CJK counts words and kept actions use sentence case', async ({ page }, inf
     await page.keyboard.insertText('我');
   }
   await page.clock.fastForward(5000);
-  await expect(page.locator('#receipt')).toHaveText('1 minute. 14 words.');
+  await expect(page.locator('#receipt')).toHaveText('1 minute · 14 words · Nothing here is saved.');
   await expect(page.locator('#restart')).toHaveText('Begin again');
   await expect(page.locator('#copy-label')).toHaveText('Copy text');
   await capture(page, info, 'cjk-kept');
@@ -429,26 +429,26 @@ test('the stopped screen holds on the smallest phone', async ({ page }, info) =>
     const box = selector => { const el = document.querySelector(selector); const r = el.getBoundingClientRect();
       return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height,
         viewportWidth: innerWidth, viewportHeight: innerHeight }; };
-    return { paper: box('#room .room-paper'), title: box('#kept h1'), receipt: box('#receipt'), copy: box('#copy'),
-      restart: box('#restart'), note: box('#kept-note'), draft: box('#kept-text'), exit: box('#exit'),
+    return { paper: box('#room .room-paper'), receipt: box('#receipt'), copy: box('#copy'),
+      restart: box('#restart'), app: box('.kept-app'), draft: box('#kept-text'), exit: box('#exit'),
       scrollHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight, scrollWidth: document.documentElement.scrollWidth };
   });
   expect(kept.scrollWidth, 'the smallest phone does not scroll sideways').toBeLessThanOrEqual(320);
   expect(kept.scrollHeight, 'the stopped screen fits the smallest phone without a page scroll').toBeLessThanOrEqual(kept.viewportHeight);
-  for (const [name, part] of Object.entries({ receipt: kept.receipt, copy: kept.copy, restart: kept.restart, note: kept.note, draft: kept.draft })) {
+  for (const [name, part] of Object.entries({ receipt: kept.receipt, copy: kept.copy, restart: kept.restart, draft: kept.draft })) {
     expect(part.width, `${name} has width`).toBeGreaterThan(0);
     expect(part.top, `${name} starts inside the sheet`).toBeGreaterThanOrEqual(kept.paper.top - 0.5);
     expect(part.bottom, `${name} ends inside the sheet`).toBeLessThanOrEqual(kept.paper.bottom + 0.5);
     expect(part.left, `${name} starts inside the sheet`).toBeGreaterThanOrEqual(kept.paper.left - 0.5);
     expect(part.right, `${name} ends inside the sheet`).toBeLessThanOrEqual(kept.paper.right + 0.5);
   }
-  // The kept column reads top down on one centre line, and the receipt closes on the draft rather than the note
-  // being pushed out: a squeezed compact layout must not reorder or overlap anything.
-  expect(kept.title.bottom, 'the title comes before the receipt').toBeLessThanOrEqual(kept.receipt.top + 0.5);
-  expect(kept.receipt.bottom, 'the receipt comes before the copy pill').toBeLessThanOrEqual(kept.copy.top + 0.5);
-  expect(kept.copy.bottom, 'the copy pill comes before the restart pill').toBeLessThanOrEqual(kept.restart.top + 0.5);
-  expect(kept.restart.bottom, 'the restart pill comes before the note').toBeLessThanOrEqual(kept.note.top + 0.5);
-  expect(kept.note.bottom, 'the note comes before the draft').toBeLessThanOrEqual(kept.draft.top + 0.5);
+  // Top down: receipt, the pair on one row, the app line's row, the draft; a squeezed sheet reorders nothing (D-138).
+  expect(kept.receipt.bottom, 'the receipt comes before the pair').toBeLessThanOrEqual(kept.copy.top + 0.5);
+  expect(kept.copy.right, 'the pair shares one row').toBeLessThanOrEqual(kept.restart.left + 0.5);
+  expect(Math.abs(kept.copy.top - kept.restart.top), 'the pair shares one row').toBeLessThan(1);
+  const before = kept.app.height > 0 ? kept.app : kept.restart;
+  expect(kept.restart.bottom, 'the pair comes before the app line').toBeLessThanOrEqual(before.top + 0.5);
+  expect(before.bottom, 'the colophon comes before the draft').toBeLessThanOrEqual(kept.draft.top + 0.5);
   expect(kept.draft.bottom, 'the draft comes before the exit row').toBeLessThanOrEqual(kept.exit.top + 0.5);
   expect(kept.exit.bottom, 'the exit row stays on screen').toBeLessThanOrEqual(kept.viewportHeight);
   await capture(page, info, 'kept-320x568');
@@ -524,30 +524,19 @@ test('kept screens keep the controls and draft clear of the paper foot', async (
       await page.evaluate(() => window.dispatchEvent(new Event('resize')));
     }
     const kept = await page.evaluate(() => {
-      const box = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; };
-      const probe = document.createElement('i');
-      probe.style.fontSize = 'var(--t-kept)';
-      document.querySelector('.room-paper').append(probe);
-      const token = getComputedStyle(probe).fontSize;
-      probe.remove();
+      const box = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; };
       return { paper: box('.room-paper'), footer: box('.room-paper .paper-foot'), actions: box('.kept-actions'),
-        scroll: box('.kept-scroll'), heading: box('#kept h1'), receipt: box('#receipt'),
-        top: box('#kept').top - box('.room-paper').top, title: getComputedStyle(document.querySelector('#kept h1')).fontSize,
-        token, line: parseFloat(getComputedStyle(document.querySelector('.kept-text')).lineHeight) };
+        scroll: box('.kept-scroll'), receipt: box('#receipt'), head: box('.kept-head'),
+        top: box('#kept').top - box('.room-paper').top,
+        line: parseFloat(getComputedStyle(document.querySelector('.kept-text')).lineHeight) };
     });
     expect(kept.actions.bottom).toBeLessThanOrEqual(kept.footer.top);
     expect(kept.scroll.height).toBeGreaterThanOrEqual(kept.line - 0.5);
-    expect(kept.heading.top).toBeGreaterThanOrEqual(kept.paper.top);
-    expect(kept.receipt.bottom).toBeLessThanOrEqual(kept.actions.top);
+    expect(kept.head.top).toBeGreaterThanOrEqual(kept.paper.top);
+    expect(kept.receipt.bottom <= kept.actions.top + 0.5 || kept.receipt.right <= kept.actions.left + 0.5, 'the receipt and the pair never overlap').toBe(true);
     expect(kept.actions.bottom).toBeLessThanOrEqual(kept.scroll.top);
     expect(await page.locator('.kept-scroll').evaluate(e => e.scrollHeight > e.clientHeight), 'the kept box is filled for the clearance check').toBe(true);
-    if (compact) {
-      expect(kept.top, 'the compact kept layout starts at 8 px').toBe(8);
-      expect(kept.title, 'the compact kept title uses the compact token').toBe('34px');
-    } else {
-      expect(kept.top, 'the tall kept layout keeps the Mac 72 px offset').toBe(72);
-      expect(kept.title, 'the tall kept title uses the Mac token').toBe(kept.token);
-    }
+    expect(kept.top, compact ? 'the compact kept layout starts at 8 px' : 'the tall kept layout starts at 40 px, the chrome off (D-138)').toBe(compact ? 8 : 40);
     await capture(page, info, `kept-${size.width}x${size.height}`);
     // A fallback font can wrap the receipt onto a second line, making the fixed block
     // above the draft taller: the Linux runner reserved one extra line and left 30.4 px
@@ -585,14 +574,12 @@ test('kept screens keep the controls and draft clear of the paper foot', async (
     const hinted = await page.evaluate(() => {
       const box = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; };
       return { footer: box('.room-paper .paper-foot'), scroll: box('.kept-scroll'), actions: box('.kept-actions'),
-        heading: box('#kept h1'), receipt: box('#receipt'), hint: box('#exit-hint'),
+        head: box('.kept-head'), receipt: box('#receipt'), hint: box('#exit-hint'),
         hintLine: parseFloat(getComputedStyle(document.querySelector('#exit-hint')).lineHeight),
-        top: box('#kept').top - box('.room-paper').top,
-        title: getComputedStyle(document.querySelector('#kept h1')).fontSize };
+        top: box('#kept').top - box('.room-paper').top };
     });
     expect(hinted.top, 'the confirmation does not change the kept layout mode').toBe(kept.top);
-    expect(hinted.title, 'the confirmation does not change the kept title').toBe(kept.title);
-    expect(hinted.heading.top).toBeCloseTo(kept.heading.top, 0);
+    expect(hinted.head.top).toBeCloseTo(kept.head.top, 0);
     expect(hinted.receipt.top).toBeCloseTo(kept.receipt.top, 0);
     expect(hinted.actions.top).toBeCloseTo(kept.actions.top, 0);
     expect(hinted.scroll.top).toBeCloseTo(kept.scroll.top, 0);
@@ -829,7 +816,7 @@ test('exit needs two acts, inks the inline confirmation on the footer row, and t
   await expect(page.locator('#room')).toBeHidden();
 });
 
-test('kept screen: headline, quiet receipt, action row above a scrollable draft', async ({ page, context }, info) => {
+test('kept screen: receipt and action row above a scrollable draft (D-138)', async ({ page, context }, info) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   // The floor is measured while the room is still hidden, so a hidden descendant must not be the
   // thing being measured (it would report 0 and fall back to the em constant).
@@ -845,22 +832,23 @@ test('kept screen: headline, quiet receipt, action row above a scrollable draft'
   await expect(page.locator('#room')).toHaveAttribute('data-phase', 'kept');
   // The one-pixel hover lift is deliberate; measure the row at rest, with the pointer off both controls.
   await page.mouse.move(0, 0);
+  // The heading is for a screen reader only: the draft is the page (D-138).
   await expect(page.locator('#kept h1')).toHaveText('You wrote it down.');
+  expect(await page.locator('#kept h1').evaluate(h => h.getBoundingClientRect().width), 'the heading is not drawn').toBeLessThanOrEqual(1);
   const keptDraft = await page.locator('#kept-text').textContent();
-  await expect(page.locator('#receipt')).toHaveText(`1 minute. ${countLabel(keptDraft)}.`);
+  await expect(page.locator('#receipt')).toHaveText(`1 minute · ${countLabel(keptDraft)} · Nothing here is saved.`);
   const kept = await page.evaluate(() => {
     const copy = document.querySelector('#copy');
     const restart = document.querySelector('#restart');
     const draft = document.querySelector('#kept-text');
-    const heading = document.querySelector('#kept h1');
     const paper = document.querySelector('.room-paper').getBoundingClientRect();
     const style = getComputedStyle(copy);
     return {
       restart: window.__run(restart, 'text'),
       copyBox: copy.getBoundingClientRect().toJSON(), restartBox: restart.getBoundingClientRect().toJSON(),
-      draftTop: draft.getBoundingClientRect().top, headingBottom: heading.getBoundingClientRect().bottom,
-      note: document.querySelector('#kept-note').getBoundingClientRect().toJSON(),
-      noteText: document.querySelector('#kept-note').textContent,
+      draftTop: draft.getBoundingClientRect().top, draftLeft: draft.getBoundingClientRect().left,
+      head: document.querySelector('.kept-head').getBoundingClientRect().toJSON(),
+      receipt: document.querySelector('#receipt').getBoundingClientRect().toJSON(),
       count: document.querySelector('#room-count').textContent,
       paperCentre: paper.left + paper.width / 2,
       pill: { background: style.backgroundColor, radius: style.borderRadius, outlineOffset: style.outlineOffset,
@@ -870,17 +858,15 @@ test('kept screen: headline, quiet receipt, action row above a scrollable draft'
         background: getComputedStyle(restart).backgroundColor, radius: getComputedStyle(restart).borderRadius },
     };
   });
-  // One owner for the count: the red receipt prints the session's size, the corner stays silent,
-  // and one caption states that the text exists only in this tab (D-062).
+  // One owner for the count: the receipt prints the session's size and that nothing is saved, the corner stays silent (D-062, D-138).
   expect(kept.count, 'the corner count is silent on the kept screen').toBe('');
-  expect(kept.noteText).toBe('Nothing here is saved. Copy it before you leave.');
-  expect(kept.note.top).toBeGreaterThan(kept.copyBox.bottom);
-  expect(kept.note.top).toBeLessThan(kept.draftTop);
+  expect(kept.receipt.bottom).toBeLessThan(kept.draftTop);
   // The actions sit in the fixed top block, above the draft, so a long draft never hides them.
   expect(kept.copyBox.bottom).toBeLessThan(kept.draftTop);
-  expect(kept.headingBottom).toBeLessThan(kept.copyBox.top);
-  // The pill hugs its one label node with 24 px each side, and a font-derived floor keeps that
-  // box at the widest label's width without a second copy of the words (D-059).
+  // The colophon and the draft share one column: one left edge, the pair on its right edge when it fits one row.
+  expect(kept.receipt.left, 'the receipt starts on the draft\'s left edge').toBeCloseTo(kept.draftLeft, 0);
+  expect(kept.head.left, 'the colophon starts on the draft\'s left edge').toBeCloseTo(kept.draftLeft, 0);
+  // The pill hugs its one label node with 16 px each side; a measured floor holds the widest label's width (D-059).
   // Hover and press feedback ride on transitions; geometry is read once they have settled.
   const readCopy = () => page.evaluate(async () => {
     await Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {})));
@@ -909,7 +895,7 @@ test('kept screen: headline, quiet receipt, action row above a scrollable draft'
     // The floor is measured from the three labels in the rendered face, not a constant: a machine
     // with a wider system face must still carry one (D-059).
     expect(state.floor, 'the label carries a measured floor').toMatch(/^\d+px$/);
-    expect(state.copyBox.width - state.labelBox.width, 'the pill keeps 24 px of label padding').toBeCloseTo(48, 1);
+    expect(state.copyBox.width - state.labelBox.width, 'the pill keeps 16 px of label padding').toBeCloseTo(32, 1);
   };
   // The pointer rests on COPY before it presses, as a writer's does. A pointer left over RUN IT
   // AGAIN (where the entry click lands when the row stacks) would lift it by its hover and fake a move.
@@ -918,10 +904,12 @@ test('kept screen: headline, quiet receipt, action row above a scrollable draft'
   const keptCopy = await readCopy();
   await expect(page.locator('#copy')).toHaveAccessibleName(keptCopy.text);
   expectOneLabel(keptCopy);
-  // Both actions are 48 px tall. The boxes are read in float layout space, where a fractional offset leaves a
-  // 1e-5 px rounding residue (CI read 47.99997 and 48.00003), so this asserts to a hundredth of a pixel.
-  expect(kept.copyBox.height).toBeCloseTo(48, 2);
-  expect(kept.restartBox.height).toBeCloseTo(48, 2);
+  // Both actions are the colophon's 36 px pills (D-138), asserted to a hundredth of a pixel for float layout residue.
+  expect(kept.copyBox.height).toBeCloseTo(36, 2);
+  expect(kept.restartBox.height).toBeCloseTo(36, 2);
+  const typeOf = el => page.locator(el).evaluate(e => [getComputedStyle(e).fontWeight, getComputedStyle(e).letterSpacing]);
+  expect(await typeOf('#copy'), 'sentence-case pills: 500 and no tracking').toEqual(['500', 'normal']);
+  expect(await typeOf('#restart')).toEqual(['500', 'normal']);
   // The draft can never push the actions: it scrolls in its own area under them.
   expect(await page.locator('.kept-scroll').evaluate(e => getComputedStyle(e).overflowY)).toBe('auto');
   const stacked = Math.abs(kept.copyBox.top - kept.restartBox.top) > 1;
@@ -937,12 +925,19 @@ test('kept screen: headline, quiet receipt, action row above a scrollable draft'
   });
   const fits = kept.copyBox.width + row.gap + kept.restartBox.width <= row.width + 0.5;
   expect(stacked, `the row stacks only when ${kept.copyBox.width} + ${row.gap} + ${kept.restartBox.width} exceeds ${row.width}`).toBe(!fits);
-  // D-126 on the web: the ink pill wears the shared ink ring 3 px outside it, so focus shows on the white and the
-  // black paper alike (an on-ink ring is the paper's own colour there).
+  // The copy pill holds focus on arrival; D-126's ink ring 3 px outside it is drawn only for keyboard focus (D-138).
   expect(kept.pill.focused).toBe(true);
-  expect(kept.pill.outlineOffset).toBe('3px');
-  expect(kept.pill.outlineWidth).toBe('2px');
-  expect(kept.pill.outlineColor, 'the ring is the ink, not the paper').toBe(kept.inkColour);
+  await page.mouse.click(kept.copyBox.left - 20 > 0 ? kept.copyBox.left - 20 : 1, kept.copyBox.top - 20 > 0 ? kept.copyBox.top - 20 : 1);
+  await page.locator('#copy').evaluate(button => button.focus());
+  expect(await page.locator('#copy').evaluate(b => [b.matches(':focus-visible'), getComputedStyle(b).outlineStyle]), 'no ring after a pointer press').toEqual([false, 'none']);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  const ring = await page.locator('#copy').evaluate(b => ({ visible: b.matches(':focus-visible'), offset: getComputedStyle(b).outlineOffset,
+    width: getComputedStyle(b).outlineWidth, colour: getComputedStyle(b).outlineColor }));
+  expect(ring.visible, 'the keyboard reaches the copy pill with a ring').toBe(true);
+  expect(ring.offset).toBe('3px');
+  expect(ring.width).toBe('2px');
+  expect(ring.colour, 'the ring is the ink, not the paper').toBe(kept.inkColour);
   // Focus is a ring on the pill, never a re-cut into a rounded rectangle beside a capsule (D-059).
   expect(kept.pill.radius).toBe('999px');
   expect(kept.restartStyle.radius).toBe('999px');
@@ -961,9 +956,10 @@ test('kept screen: headline, quiet receipt, action row above a scrollable draft'
   expect(copied.restartBox.left, 'Begin again does not move').toBeCloseTo(keptCopy.restartBox.left, 1);
   expect(copied.restartBox.top).toBeCloseTo(keptCopy.restartBox.top, 1);
   expect(copied.restartBox.width).toBeCloseTo(keptCopy.restartBox.width, 1);
-  if (!stacked) {
-    expect(Math.abs((copied.copyBox.left + copied.restartBox.right) / 2 - (copied.paper.left + copied.paper.width / 2))).toBeLessThan(1);
-  }
+  const head = await page.locator('.kept-head').evaluate(e => e.getBoundingClientRect().toJSON());
+  const oneRow = copied.restartBox.top < kept.receipt.bottom;
+  if (oneRow) expect(copied.restartBox.right, 'beside the receipt the pair closes on the column\'s right edge').toBeCloseTo(head.right, 0);
+  else expect(copied.copyBox.left, 'under the receipt the pair starts on the column\'s left edge').toBeCloseTo(head.left, 0);
   await page.evaluate(() => {
     Object.defineProperty(navigator.clipboard, 'writeText', { value: () => Promise.reject(new Error('blocked')), configurable: true });
     document.execCommand = () => false;
@@ -1028,7 +1024,8 @@ test('the kept screen draws the draft once', async ({ page }, info) => {
     if (info.project.name === '1440-light-no-preference' || info.project.name === '390-light-no-preference') {
       await capture(page, info, `kept-once-${size.width}x${size.height}`);
     }
-    // The next session paints its ink again: hiding the layer must not outlive the kept screen.
+    // The next session paints its ink again: hiding the layer must not outlive the kept screen. An uncopied draft takes two presses (D-138).
+    await page.locator('#restart').click();
     await page.locator('#restart').click();
     await page.keyboard.insertText('A new draft');
     await expect(page.locator('#editor-ink'), 'the restarted room still paints its draft').toHaveText('A new draft');
@@ -1036,94 +1033,6 @@ test('the kept screen draws the draft once', async ({ page }, info) => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#landing')).toBeVisible();
   }
-});
-
-// The payoff screen is the one moment a stranger has felt the product work, so it carries one
-// quiet route to the app and never before the draft is kept. Inserting it must not move the action
-// row the writer's hand is already on.
-test('the kept screen offers one route to the app, and the writing screen none', async ({ page }, info) => {
-  const link = '#kept a[href="download/?from=kept"]';
-  await enter(page);
-  await page.keyboard.insertText('A draft that earns the payoff screen.');
-  await settle(page);
-  expect(await page.locator(`${link}:visible`).count(), 'the writing screen carries no app link').toBe(0);
-  for (let second = 0; second < 57; second += 3) {
-    await page.clock.fastForward(3000);
-    await page.keyboard.insertText(' Keep going.');
-  }
-  await page.clock.fastForward(3000);
-  await expect(page.locator('#room')).toHaveAttribute('data-phase', 'kept');
-  await expect(page.locator(`${link}:visible`), 'the kept screen carries exactly one route').toHaveCount(1);
-  const app = page.locator(link);
-  await expect(app).toHaveText('Mac app');
-  expect(await app.getAttribute('target'), 'the app opens beside the draft').toBe('_blank');
-  expect(await app.getAttribute('rel'), 'the new tab never reaches back').toContain('noopener');
-  const kept = await page.evaluate(selector => {
-    const box = element => {
-      const r = element.getBoundingClientRect();
-      return { top: r.top, left: r.left, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
-    };
-    const style = getComputedStyle(document.querySelector(selector));
-    return {
-      link: box(document.querySelector(selector)), actions: box(document.querySelector('.kept-actions')),
-      note: box(document.querySelector('.kept-note')), scroll: box(document.querySelector('.kept-scroll')),
-      colour: style.color, noteColour: getComputedStyle(document.querySelector('.kept-note')).color,
-      size: parseFloat(style.fontSize), decoration: style.textDecorationLine,
-    };
-  }, link);
-  expect(kept.link.top, 'the link sits under the action row').toBeGreaterThanOrEqual(kept.actions.bottom);
-  expect(kept.note.top, 'the link sits above the not-saved caption').toBeGreaterThanOrEqual(kept.link.bottom);
-  expect(kept.actions.bottom, 'the caption stays above the draft').toBeLessThanOrEqual(kept.scroll.top);
-  expect(kept.link.height, 'the link keeps a 44 px tap row').toBeGreaterThanOrEqual(44);
-  expect(kept.size, 'the link carries the quiet role, not a second pill').toBe(13);
-  expect(kept.colour, 'the link takes the quiet ink, in the caption\'s own colour').toBe(kept.noteColour);
-  expect(kept.decoration, 'the link reads as a link').toContain('underline');
-  // The pair must not depend on the link: taken out of flow, the action row sits exactly where it sits
-  // with the link present, so the new control cost the writer no pixel of the row they are on.
-  const without = await page.evaluate(selector => {
-    const element = document.querySelector(selector);
-    element.style.display = 'none';
-    window.dispatchEvent(new Event('resize'));
-    const r = document.querySelector('.kept-actions').getBoundingClientRect();
-    element.style.display = '';
-    window.dispatchEvent(new Event('resize'));
-    return { top: r.top, left: r.left, right: r.right, bottom: r.bottom };
-  }, link);
-  for (const edge of ['top', 'left', 'right', 'bottom']) {
-    expect(without[edge], `the action row ${edge} does not depend on the link`).toBeCloseTo(kept.actions[edge], 1);
-  }
-  // Keyboard reach, and the ring is the shared one on the control's own shape.
-  await page.locator('#restart').focus();
-  await page.keyboard.press('Tab');
-  const focused = await page.evaluate(() => {
-    const element = document.activeElement;
-    const style = getComputedStyle(element);
-    return { text: element.textContent.trim(), ring: element.matches(':focus-visible'),
-      outline: `${style.outlineWidth} ${style.outlineStyle}`, radius: style.borderRadius, top: element.getBoundingClientRect().top };
-  });
-  expect(focused.text, 'one Tab from Begin again reaches the app').toBe('Mac app');
-  expect(focused.ring, 'the ring is visible').toBe(true);
-  expect(focused.outline).toBe('2px solid');
-  expect(focused.radius, 'a text control keeps its shape under focus').toBe('0px');
-  expect(focused.top, 'the ring is not laid over the pill row above it').toBeGreaterThan(kept.actions.bottom);
-  await capture(page, info, 'kept-app-link');
-  // A sheet too short for the payoff block and one line of the returned draft leaves the app row out
-  // and keeps the draft line; the room has no other route to the app (D-137).
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-  await page.clock.fastForward(100);
-  expect(await page.locator(`${link}:visible`).count(), 'a 390 px sheet keeps its draft line instead').toBe(0);
-  expect(await page.locator('#room a[href*="download"]:visible').count(), 'no other app link stands in').toBe(0);
-  await page.setViewportSize(info.project.use.viewport);
-  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-  await page.clock.fastForward(100);
-  expect(await page.locator(`${link}:visible`).count(), 'a sheet with room carries the route again').toBe(1);
-  // The stopped screen is not a payoff, so it carries no route either.
-  await page.locator('#restart').click();
-  await page.keyboard.insertText('A draft that stops.');
-  await page.clock.fastForward(9000);
-  await expect(page.locator('#room')).toHaveAttribute('data-phase', 'wipe');
-  expect(await page.locator(`${link}:visible`).count(), 'the wipe screen carries no app link').toBe(0);
 });
 
 // The stopped screen is one composition, not a block pinned under the top edge (D-070).
@@ -1216,11 +1125,12 @@ test('the stopped screen is one group anchored at 33% of the sheet', async ({ pa
   expect(failure.line.weight).toBe('400');
   expect(failure.line.ink, 'the line is the sheet\'s quiet ink').toBe(failure.quiet);
   expect(contrast(failure.line.ink, failure.sheet), 'the line clears 7:1 on the sheet').toBeGreaterThanOrEqual(7);
-  // The pill: 48 tall, 15 / 600, 20 px side padding, full radius.
+  // The pill: 48 tall, 15 / 500 with no tracking (a sentence, not a caps label, D-138), 20 px side padding, full radius.
   expect(failure.button.tag).toBe('BUTTON');
   expect(failure.button.height).toBe(PILL_HEIGHT);
   expect(failure.button.size).toBe(15);
-  expect(failure.button.weight).toBe('600');
+  expect(failure.button.weight).toBe('500');
+  expect(await page.locator('#begin-again').evaluate(b => getComputedStyle(b).letterSpacing)).toBe('normal');
   expect(failure.button.padX).toBe(PILL_PAD_X);
   expect(failure.button.radius).toBeGreaterThanOrEqual(PILL_HEIGHT / 2);
   // No receipt: the screen states the deletion once, and the session chrome is off.

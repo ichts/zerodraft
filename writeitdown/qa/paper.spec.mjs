@@ -199,8 +199,10 @@ test.describe('the sheet', () => {
       'the kept draft on the paper').toBeGreaterThanOrEqual(7);
     expect(contrast(parseColour(await style(page, '#receipt', 'color')), paper),
       'the kept receipt on the paper').toBeGreaterThanOrEqual(7);
-    // The not-saved caption is a text role on the sheet, so it answers to the same floor (D-061).
-    expect(contrast(parseColour(await style(page, '#kept-note', 'color')), paper),
-      'the kept not-saved caption on the paper').toBeGreaterThanOrEqual(7);
+    // The app line and its link are text roles on the sheet, so they answer to the same floor (D-061, D-138).
+    expect(contrast(parseColour(await style(page, '.kept-app', 'color')), paper),
+      'the kept app line on the paper').toBeGreaterThanOrEqual(7);
+    expect(contrast(parseColour(await style(page, '.kept-app a', 'color')), paper),
+      'the kept app link on the paper').toBeGreaterThanOrEqual(7);
   });
 });

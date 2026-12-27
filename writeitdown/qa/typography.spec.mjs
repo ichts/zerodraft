@@ -43,8 +43,8 @@ const census = () => {
       // A literal machine string keeps its monospace inside the element that declares it: the hash's
       // two unbroken halves and the install command's argument are spans inside their `code` block.
       inCode: element.closest('code, pre, kbd, samp') !== null,
-      // What the writer writes: the room's draft and ink layer, the kept draft, the demo's lines and the first moment card.
-      onPaper: element.closest('#editor, .editor-ink, .kept-text, .prev-line, .script, .mo:not(.m3) .t') !== null,
+      // What the writer writes: the room's draft and ink layer, the kept draft and the demo's lines.
+      onPaper: element.closest('#editor, .editor-ink, .kept-text, .prev-line, .script') !== null,
       id: element.id,
       classes: element.className && typeof element.className === 'string' ? element.className : '',
       family: style.fontFamily,
@@ -65,6 +65,8 @@ test('every text role on every shipped page stays in the shared type set', async
   const found = new Map();
   for (const path of pages) {
     await openPage(page, path);
+    // The landing's writing role is the demo's scripted line, so the census waits for its first word.
+    if (path === 'index.html') await page.waitForFunction(() => document.querySelector('#cur')?.textContent.trim());
     const rows = await page.evaluate(census);
     for (const row of rows) {
       const face = faceOf(row);
@@ -82,7 +84,7 @@ test('every text role on every shipped page stays in the shared type set', async
     expect(machine.every(row => row.tag === 'code' || row.inCode), `${path}: monospace is reserved for code, found ${machine.map(r => `${r.tag}${r.inCode ? ' (in code)' : ''}`).join(',')}`).toBe(true);
   }
   // The census is only a guard if it actually sees the shared faces on the pages that carry them.
-  // The product face, the writing face (the landing's first moment card) and the hand accent are on every census; no
+  // The product face, the writing face (the landing demo's line) and the hand accent are on every census; no
   // shipped page sets a literal code string today (D-128).
   expect([...found.keys()].sort(), 'the shared faces are present and named').toEqual(['accent', 'product', 'writing']);
   expect(found.get('writing').every(row => row.startsWith('index.html ')), 'the writing face stays on the paper').toBe(true);
@@ -257,4 +259,30 @@ test('the room editor and its ink layer never take text-autospace, and no page s
   expect(read.spacing.every(value => typeof value === 'string' && value !== ''), `editor/ink text-autospace: ${read.spacing}`).toBe(true);
   expect(read.spacing, 'neither the editor nor its ink layer autospaces').not.toContain('normal');
   expect(read.synthesis).toBe('none');
+});
+
+// D-139: a card's title is Allo 20/540/1.2/-0.01em in ink, 6 px over its sentence, Allo 16/400/1.55 in the muted role.
+test('a How it works card sets a short title over a muted sentence', async ({ page }) => {
+  await page.goto('index.html');
+  await page.evaluate(() => document.fonts.ready);
+  const card = await page.locator('#how .card .txt').first().evaluate(t => {
+    const css = e => getComputedStyle(e);
+    const resolve = role => { const probe = document.createElement('i'); probe.style.color = `var(${role})`; t.append(probe); const c = css(probe).color; probe.remove(); return c; };
+    const h = css(t.querySelector('h3'));
+    const p = css(t.querySelector('p'));
+    return { h: [h.fontSize, h.fontWeight, parseFloat(h.lineHeight) / parseFloat(h.fontSize), h.letterSpacing, h.marginBottom, h.color, h.fontFamily.split(',')[0]],
+      p: [p.fontSize, p.fontWeight, parseFloat(p.lineHeight) / parseFloat(p.fontSize), p.letterSpacing, p.color, p.fontFamily.split(',')[0]],
+      ink: resolve('--ink'), mute: resolve('--mute') };
+  });
+  expect(card.h.slice(0, 2), 'title 20 px at 540').toEqual(['20px', '540']);
+  expect(card.h[2]).toBeCloseTo(1.2, 2);
+  expect(card.h[3], 'title tracking -0.01em').toBe('-0.2px');
+  expect(card.h[4]).toBe('6px');
+  expect(card.h[5], 'the title is the ink').toBe(card.ink);
+  expect(card.h[6]).toBe('Allo');
+  expect(card.p.slice(0, 2), 'sentence 16 px at 400').toEqual(['16px', '400']);
+  expect(card.p[2]).toBeCloseTo(1.55, 2);
+  expect(card.p[3]).toBe('normal');
+  expect(card.p[4], 'the sentence is the muted role').toBe(card.mute);
+  expect(card.p[5]).toBe('Allo');
 });

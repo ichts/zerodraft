@@ -228,7 +228,7 @@ PRD 是看板 #266 的卡片正文（5 块改动加交付门禁）。不部署�
 - P-A1 保留页收据合并原 `#kept-note`：`1 minute · 14 words · Nothing here is saved.`（卡片原例），`#receipt` 一行承担计数和不保存说明，`#kept-note` 删除。读屏播报沿用原句。
 - P-A2 导流行在眉批收据下方占位（`visibility:hidden`），点 `Copied` 才显示，按钮坐标不动；`data-kept-app="false"` 时整行 `display:none` 让出正文首行。`Try copy again`（复制失败）不显示导流。
 - P-A3 未复制二次确认：第一次点 `Begin again` 只在 `#exit-hint` 写确认句并 `#status` 播报，2 秒后清空；期间点 Esc 等退出动作照旧走退出确认（覆盖底栏同一行）。复制失败（`Try copy again`）按未复制处理。
-- P-A4 `How it works` 三卡加 `<h3>` 短标题，原长句保留为说明 `<p>`。标题文案：`Pick a length`、`Never stop typing`、`Copy what you wrote`。
+- P-A4 `How it works` 三卡加 `<h3>` 短标题，原长句保留为说明 `<p>`。标题文案：`Start a timer`、`Never stop typing`、`Copy what you wrote`（首卡原拟 `Pick a length`，顾问指出网页端固定 60 秒，改为两端都成立的说法）。
 - P-A5 删 `#core` 三卡后，`qa/moments.spec.mjs`（只测这三张卡）随之删除；`typography.spec` 与 journey 中引用第一张卡的写作字体断言改到演示纸与保留稿。这是需求变更导致的断言删除，送审时单独点名。
 - P-A6 字体 fallback：`Allo Fallback`、`Write It Down Draft Fallback` 用 `local()` 系统无衬线（Helvetica Neue、Arial、Segoe UI），`unicode-range` 与网页字体相同，`size-adjust` 按本地 Arial 实测平均字宽换算（卡片给约 102.4% / 127.4%）。
 - P-A7 问答页 `#faq` 统一为 `<h2>Common questions</h2>` 加 4 个 `.qa h3`；原第 1 问由 `h2 + p` 改为 `.qa`，FAQPage schema 顺序与文字不变。
@@ -244,7 +244,9 @@ PRD 是看板 #266 的卡片正文（5 块改动加交付门禁）。不部署�
 - [x] 76. 保留页方向 D（合并原 75-77）：去掉可见大标题（留 `.sr-only`）；`kept` 相隐藏 `.chrome-row` 与 `.bar`；顶部眉批条（62ch，左收据，右 36px `Copy text` / `Begin again`，500 字重，0 字距，仅 `:focus-visible` 焦点环，宽度锁最宽标签）；`.room-primary/.room-secondary` 500/0；`.kept-text` 左对齐、写作字体 20-21px、行高 1.7、62ch、`text-autospace:normal`；`.kept-scroll` 溢出时按滚动余量上下渐隐；未复制前 `Begin again` 二次确认（2 秒，`#exit-hint` + `#status`，按钮不变，鼠标与触屏两句）；复制后一键重开；`Copied` 后眉批末行浮出 `Want 5&nbsp;to 30&nbsp;minutes? Get the Mac app`，之前零推销，极矮视口 `data-kept-app="false"` 让位；`status-slot.js` 清理失效变量。新增测试。
   - D-138。新 `qa/kept.spec.mjs`（8 条，含触屏）：复制后才有导流（复制失败不出、不推动按钮与正文、44 px 点击区不抢按钮）、未复制两次才丢弃（与 Esc 共用一行互相解除、复制成功清掉丢弃句）、左对齐写作字体与按余量渐隐、时钟与进度条隐藏；修复前 3 条全红。phase4 的保留页断言随新版式改写（逐条在送审消息点名），原导流测试移入 kept.spec；`paper.spec` 的 `#kept-note` 对比度改测导流行；journey 改收据、加一次不丢稿与复制后导流。全量 370 通过；本地 journey 82 过 4 败，均为环境（feedback 域名 404、本地无 DMG）。
   - Gemini 审查（agy，T76-r1 打回 7 点：journey 读隐藏时钟与 600 字重、链接点击区不足 44 px 且会盖按钮、漏 wipe 无链接、漏触屏句与复制失败两次、复制成功未清丢弃句、注释超行；T76-r2 通过）。
-- [ ] 77. 落地页去重：删 `#core`；`How it works` 卡片改为 `<h3>` 短标题 + 说明 `<p>`（19-20px/540/1.2/-0.01em，下距 6px；15.5-16px/400/1.55/0，`--mute`），只作用于 `.card .txt`；首屏 61% 门禁不变。
+- [x] 77. 落地页去重：删 `#core`；`How it works` 卡片改为 `<h3>` 短标题 + 说明 `<p>`（19-20px/540/1.2/-0.01em，下距 6px；15.5-16px/400/1.55/0，`--mute`），只作用于 `.card .txt`；首屏 61% 门禁不变。
+  - D-139。删 `#core` 与全部 `.mo` 样式、`qa/moments.spec.mjs`；三卡标题 `Start a timer` / `Never stop typing` / `Copy what you wrote`。卡片排版断言放 `typography.spec`（mac.spec 已超 1000 行，不再加长）；census 改从演示纸首词取写作字体；journey 标题树与卡片同步。全量 366 通过（少的 4 条是删掉的 moments.spec）；改前代码上新断言失败。
+  - Gemini 审查（agy，T77-r1 打回：遗留 `h2 .hand`、颜色断言不精确、P-A4 文案不一致、Q-27 仍引用时刻面板；T77-r2 通过）。
 - [ ] 78. 6 篇问答页：`#faq` 统一分组标题与同级 `h3`；`.doc h2` 下距 8px；`what-is-write-it-down.html` 安装链接改 `mac.html#install`。
 - [ ] 79. 微排版：`.key/.kbd` 用 `--mono`；`.doc code` .88em；`.faq p` 回 `--t-body`；Pricing `.facts` 减重；核心页面（首页、mac、buy、download、问答页）「数字 + 单位」补 `&nbsp;`。
 - [ ] 80. 文档与门禁：`docs/wid-decisions.md` 新条目、`docs/ui-quality.md`、`writeitdown/AGENTS.md`、设计板 `canvas.json` 同步；journey 断言同步；全仓 diff 无 em dash / en dash；`npm test`、`test:full`、`release-check --download`、journey 本地跑通。

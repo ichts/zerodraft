@@ -3011,3 +3011,21 @@ first-screen position, the ink, the underline and the absence of a pill all stay
   `journey/journey.mjs` (one press keeps an uncopied draft; the route after Copied).
 - Supersedes: the web half of D-062's caption (the receipt carries it), D-083's always-present `Mac app` row, and
   the centred kept block. The Mac kept screen (case 39) is unchanged until the Mac lane takes this.
+
+## D-139: the landing shows the stop once, and each card is a title over a sentence
+
+- Date: 2026-12-27. Captain: "搞" on board card #266 (the Carbon High audit's third finding and Cuvii P0-1).
+- Decision: the landing drops `#core` (`What it feels like when you stop` and its three moment cards). The demo
+  paper above it already plays the writing, the 3-2-1 and the deletion at real speed, so the cards said it a second
+  time. `How it works` keeps its three cards, and each card is now a short `<h3>` title over its unchanged sentence:
+  `Start a timer`, `Never stop typing`, `Copy what you wrote`. The title is Allo 20 px at 540, 1.2 leading, -0.01em,
+  6 px above the sentence; the sentence is Allo 16 px at 400, 1.55 leading, no tracking, in the muted role. The
+  25 px display-weight sentence the cards carried before is gone.
+- What stays: the first screen and its 61% sheet gate (D-068), the card illustrations, the heading tree
+  (h1, then h2 sections, the card and FAQ titles at h3).
+- Tests: `qa/mac.spec.mjs` (the titles, the sentences, no moment cards, the heading list, the red read from the
+  demo's numeral), `qa/typography.spec.mjs` (the card type, and the census reads the writing face from the demo's line),
+  `journey/journey.mjs` (the heading tree and the cards). `qa/moments.spec.mjs` measured only the removed cards and
+  is deleted with them.
+- Supersedes: the landing's core-rule section and Q-30 (its cards are gone), the one-line, untitled `#how` card
+  asserted since the D-047 trim.

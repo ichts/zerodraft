@@ -358,9 +358,10 @@ test('landing: Paper in light - headline, demo card, one room button, sections, 
   await expect(page.locator('#landing')).not.toContainText(/Real rules, real numbers|Straight answers|A native writing room/);
 
   await expect(page.locator('#how')).toContainText('How it works');
-  await expect(page.locator('#how .card .txt')).toHaveText(['Start a free 60-second session in your browser, or pick a 1, 5, 10, 20, or 30-minute timer in the Mac app.', 'Type the next word without stopping to delete, paste, cut, or undo, because a warning counts 3, 2, 1 after 5 seconds of silence and deletes your draft at 8 seconds.', 'Keep going until the timer reaches zero, and the finished text is yours to copy.']);
-  await expect(page.locator('#how .card h3'), 'each card carries one line and no title').toHaveCount(0);
-  await expect(page.locator('.mo small')).toHaveText([/writing/, /warning/, /deleted/]);
+  // Each card is a short title over its plain sentence (D-139); the demo above already shows the stop, so no moment cards.
+  await expect(page.locator('#how .card .txt h3')).toHaveText(['Start a timer', 'Never stop typing', 'Copy what you wrote']);
+  await expect(page.locator('#how .card .txt p')).toHaveText(['Start a free 60-second session in your browser, or pick a 1, 5, 10, 20, or 30-minute timer in the Mac app.', 'Type the next word without stopping to delete, paste, cut, or undo, because a warning counts 3, 2, 1 after 5 seconds of silence and deletes your draft at 8 seconds.', 'Keep going until the timer reaches zero, and the finished text is yours to copy.']);
+  await expect(page.locator('#core, .moments, .mo'), 'the moment cards are gone').toHaveCount(0);
   const mac = page.locator('#mac');
   // Each fact is said once (Artist audit, D-124 pass): the price and `once` live in the price figure, not in a fact row.
   await expect(mac.locator('.price-fig')).toHaveText(/\$4\.99\s*once/);
@@ -406,7 +407,7 @@ test.describe('light is the default theme', () => {
     // D-124: one red per mode, for the hand accent, the numeral, the stakes label and the track alike.
     const reds = () => page.evaluate(() => {
       const color = (selector, prop = 'color') => getComputedStyle(document.querySelector(selector))[prop];
-      return { hand: color('#landing h1 .hand'), numeral: color('.mo .n'), label: color('.line8 .lab b'), track: color('.line8 .track i', 'backgroundColor') };
+      return { hand: color('#landing h1 .hand'), numeral: color('#landing .danger .numeral'), label: color('.line8 .lab b'), track: color('.line8 .track i', 'backgroundColor') };
     });
     expect(await reds()).toEqual({ hand: 'rgb(232, 93, 74)', numeral: 'rgb(232, 93, 74)', label: 'rgb(232, 93, 74)', track: 'rgb(232, 93, 74)' });
     await page.locator('#landing .home-nav [data-theme-toggle]').click();
@@ -658,9 +659,9 @@ test('landing sections: heading tree, Mac facts, FAQ matches its schema, the doo
   await page.goto('index.html');
   await expect(page.locator('#landing h1')).toHaveCount(1);
   await expect(page.locator('#landing h2')).toHaveText([
-    /What it feels like when you stop/, 'How it works', 'Why it works',
+    'How it works', 'Why it works',
     'Pricing', 'Questions, answered']);
-  await expect(page.locator('#core > p.sub, #how > p.sub')).toHaveCount(0);
+  await expect(page.locator('#how > p.sub')).toHaveCount(0);
   const questions = page.locator('#faq details');
   await expect(questions).toHaveCount(6);
   await expect(questions.first()).toHaveAttribute('open', '');

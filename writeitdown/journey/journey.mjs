@@ -209,25 +209,25 @@ async function run(size, browser) {
       ok(/InStock$/.test(a.offers.availability), `availability ${a.offers.availability}`);
       ok(/macOS 14/.test(a.operatingSystem), `os ${a.operatingSystem}`);
     });
-    await step('heading tree: one h1, h2 order per SEO.md, no h3 under how, 6 h3 under FAQ', async () => {
+    await step('heading tree: one h1, h2 order per SEO.md, 3 card h3 under how, 6 h3 under FAQ', async () => {
       const tree = (await page.locator('#landing h1, #landing h2, #landing h3').evaluateAll(els => els.map(e => e.tagName.toLowerCase() + ' ' + e.textContent.replace(/\s+/g, ' ').trim()))).join('\n');
       const h = tree.split('\n'); ok(h.filter(x => x.startsWith('h1 ')).length === 1, 'need exactly one h1 in the landing');
-      const order = [/^h1 Keep typing or lose every word\.$/, /^h2 What it feels like when you stop/, /^h2 How it works/, /^h2 Why it works/, /^h2 Pricing/, /^h2 Questions, answered/];
+      const order = [/^h1 Keep typing or lose every word\.$/, /^h2 How it works$/, /^h3 Start a timer$/, /^h3 Never stop typing$/, /^h3 Copy what you wrote$/, /^h2 Why it works/, /^h2 Pricing/, /^h2 Questions, answered/];
       order.forEach((re, i) => ok(re.test(h[i] || ''), `heading ${i}: "${h[i]}" does not match ${re}`));
-      ok(h.slice(6, 12).every(x => x.startsWith('h3 ')) && h.length === 12, `FAQ headings: ${JSON.stringify(h.slice(6))}`);
+      ok(h.slice(8, 14).every(x => x.startsWith('h3 ')) && h.length === 14, `FAQ headings: ${JSON.stringify(h.slice(8))}`);
     });
   });
   await block('landing/core-rule', async () => {
-    await step('three moments: writing, warning 3, deleted', async () => {
-      await show('#core'); ok(await page.locator('#core .mo').count() === 3, 'need 3 states'); ok(/You stopped\./.test(await page.locator('.mo.m3').innerText()) && /Draft deleted\./.test(await page.locator('.mo.m3').innerText()), 'deleted state text');
+    await step('the demo is the one picture of the stop: no moment cards repeat it', async () => {
+      ok(await page.locator('#core, .moments, .mo').count() === 0, 'the moment cards are back');
     });
   });
   await block('landing/how-it-works', async () => {
-    await step('3 cards: one approved line each, no titles', async () => {
+    await step('3 cards: a short title over one approved line each', async () => {
       await show('#how');
-      const t = await page.locator('#how .cards .card .txt').allInnerTexts();
+      const t = await page.locator('#how .cards .card .txt p').allInnerTexts();
       ok(JSON.stringify(t.map(x => x.trim())) === JSON.stringify(['Start a free 60-second session in your browser, or pick a 1, 5, 10, 20, or 30-minute timer in the Mac app.', 'Type the next word without stopping to delete, paste, cut, or undo, because a warning counts 3, 2, 1 after 5 seconds of silence and deletes your draft at 8 seconds.', 'Keep going until the timer reaches zero, and the finished text is yours to copy.']), `cards ${JSON.stringify(t)}`);
-      const h3 = await page.locator('#how .cards .card h3').count(); ok(h3 === 0, `cards carry ${h3} h3 titles, expected none`);
+      const h3 = await page.locator('#how .cards .card h3').allInnerTexts(); ok(JSON.stringify(h3) === JSON.stringify(['Start a timer', 'Never stop typing', 'Copy what you wrote']), `card titles ${JSON.stringify(h3)}`);
     });
   });
   await block('landing/mac-block', async () => {

@@ -122,7 +122,7 @@ test('demo timeline is deterministic and paced like a person', () => {
   assert.equal(events.filter(event => event.kind === 'line').length, LINES.length - 1);
 });
 
-test('demo is forward-only: the false start stays, Backspace is tried once and blocked', () => {
+test('demo is forward-only: the mistyped line stays, Backspace is tried once and blocked, a new line follows', () => {
   const { events } = TIMELINE;
   assert.equal(events.filter(event => event.kind === 'back').length, 0, 'the demo never deletes');
   for (let i = 1; i < events.length; i++) {
@@ -136,7 +136,9 @@ test('demo is forward-only: the false start stays, Backspace is tried once and b
   assert.equal(deny.cur, before.cur, 'the blocked Backspace changes nothing');
   assert.ok(deny.t - before.t >= 350, 'a beat to notice the false start');
   assert.ok(after.t - deny.t >= 900, 'the refusal holds before typing goes on');
-  assert.equal(LINES[2], deny.cur + ' the line', 'the typo stays in the draft');
+  assert.equal(after.kind, 'line', 'the refusal is answered by a new line');
+  assert.equal(LINES[deny.dn], deny.cur, 'the mistyped line stays in the draft as it was');
+  assert.notEqual(LINES[deny.dn + 1], deny.cur, 'and the next line writes it again');
 });
 
 test('clock and word labels', () => {

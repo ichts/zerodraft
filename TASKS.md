@@ -271,6 +271,7 @@ PRD 是船长在 wid 群的三条裁定：
 - Q-A3 演示节奏：待办之间的换行停顿照旧（650 ms 档），进到 `i keep putting...` 和最后一句之前停得更久，因为那是在想。打完的时刻仍落在 `session.test.mjs` 原有的 12 到 17 秒区间和 `phase4.spec` 的 15 秒上限内，这两条断言不改。
 - Q-A4 Mac 真窗口 QA：这次只换一个字符串常量，位置、时长、次数都不动。跑 `swift test`；真窗口脚本若不断言这句话，就把这一格记为「待独立验收」，不谎称已验。
 - Q-A5 Windows：字符串从 Mac 源码生成（`scripts/gen_tokens.py`），跑 `check_tokens.sh`、`go test ./...`、`GOOS=windows go build ./...`；vivobook 真机不跑，记为待验。
+- Q-A6 演示的最后一句拆成两行：`i think i'm waiting for him` / `to call first`。整句 41 个字符，手机上是两行，演示纸的书写行就比房间的偏了 3%（`phase4.spec` 量两边的位置，旧脚本末行很短所以没遇到）。字和顺序不变，只多一次换行，这正是 D-141 说的写法。备选：缩短这句话；或者重做演示的排版，让折行的那行像房间一样按最后一行定位。这一点船长没有看过，交付时单列。
 
 顾问 (a)（agy gemini-4-carbon-high，Q-a-r1）：有风险。采纳三点：Mac 改句和 Windows 重新生成必须在同一次提交里，否则 `check_tokens.sh` 的漂移检查会挂，所以拒删提示三端并成一条；跨端文档（Q-34、行为契约第 70 条、SYNC 第 69 条）跟着这句话走，不留在别的条目里；演示末行 41 个字符在手机上会折成两行，`phase4.spec` 里还有按四行下标写死的断言（`LINES[2]`、`LINES[3]`），改成五行时要一并改，并且打完的时刻要落在 12 到 15 秒之间（上限是 15 秒，不是 17 秒）。另记：行为契约第 70 条还绑着两张含旧句的实拍截图 `mac-light-refusal.png`、`mac-dark-refusal.png`。
 
@@ -280,5 +281,9 @@ PRD 是船长在 wid 群的三条裁定：
   - D-142。先红后绿：网页 `history-fade.spec` 在旧源码上 2 条失败，改后 18 条全过；Mac `RoomTests.firstRefusedDeleteSaysTheRuleOnceCentredUnderTheLine` 在旧源码上失败，改后通过。全套：`npm test` 370 通过；`history-fade.spec` 全矩阵 8 个项目 72 通过；`swift build` 通过，`swift test` 407 通过；Windows `check_tokens.sh`、`go test ./...`、`GOOS=windows go build ./...` 都通过（字体派生检查需要 fonttools，装在已忽略的 `.venv-fonts/`）。
   - 待验：Mac 真窗口截图（行为契约第 70 条）和 Windows 真机都没跑，文档里已写明。
   - 审查（agy gemini-4-neon-high）：Q83-r1 打回 2 点，都是证据记录不实（Q-34 和 D-142 没注明那批拒删截图拍于改句之前、Windows 没在 PC 上跑）。补跑全矩阵并改文档后 r2 通过。
-- [ ] 84. 演示演一次换行（只有网页）：`demo-timeline.mjs` 换成 Q-A2 的五行和 Q-A3 的节奏；`session.test.mjs`、`qa/phase4.spec.mjs` 里绑定旧文案和四行下标的断言同步；`index.html` 演示的读屏说明、`writeitdown/AGENTS.md`、`README.md` 同步；D-143。验证：`node --test`、`npm test`，再跑 `test:full` 里和演示、房间有关的 spec（手机宽度是重点）。
+- [x] 84. 演示演一次换行（只有网页）：`demo-timeline.mjs` 换成 Q-A2 的五行和 Q-A3 的节奏；`session.test.mjs`、`qa/phase4.spec.mjs` 里绑定旧文案和四行下标的断言同步；`index.html` 演示的读屏说明、`writeitdown/AGENTS.md`、`README.md` 同步；D-143。验证：`node --test`、`npm test`，再跑 `test:full` 里和演示、房间有关的 spec（手机宽度是重点）。
+  - D-143。脚本改成六行（最后一句拆行，见 Q-A6），打完在 13.5 秒。先红后绿：`session.test.mjs` 在旧脚本上失败 1 条，改后 `node --test` 21 条全过。`npm test` 370 通过；全矩阵 8 个项目跑 phase4、motion-regression、sound、boards、door-grow，442 通过。电脑和手机的真实截图看过：被拒、换行后、打完、倒数四个时刻，每行都只占一行。
+  - 断言变更三处，都因脚本更换：`session.test.mjs` 的「同一行续打」换成「换行、原样留下、重打」；`phase4.spec` 的字面量和四行下标改为读脚本末尾几行，并新增换行后的断言；`sound.spec` 的按键数从字面量 100 改为按脚本计算，容差不变。
+  - 第一次用「末句不拆行」的脚本跑时 13 条失败，其中 4 条是手机上位置对不上（Q-A6 的由来），8 条是 `sound.spec` 的按键数字面量，1 条是 `door-grow.spec:46` 的计时断言（100.76 ms，上限 100 ms，重跑通过，记为 Pre-existing：这条对机器负载敏感）。那次的原始日志被重跑覆盖，没留下。
+  - 审查（agy gemini-4-neon-high）：Q84-r1 通过，三处断言变更逐条认可，没有放水。
 - [ ] 85. 终审与交付：advisor (d)、codex 终审；核对表。

@@ -3087,3 +3087,30 @@ first-screen position, the ink, the underline and the absence of a pill all stay
   Windows room was built and tested on the build machine only; it was not run on a Windows PC for this change.
 - Supersedes: the sentence of D-100, and of D-077 before it. Their placement and behaviour stand.
 
+## D-143: the landing demo answers the refused delete with a new line
+
+- Date: 2026-12-29. Captain, on showing the new line in the demo with the four lines Astra proposed that day
+  (`buy milk`, `call dad`, `i keep putting that one off`, `i think i'm waiting for him to call first`) and one
+  mistyped word added: "2 可以".
+- Decision: the watch-only preview on writeitdown.app types six lines: `buy milk`, `call dda`, `call dad`,
+  `i keep putting that one off`, `i think i'm waiting for him`, `to call first`. At the end of `call dda` it tries
+  Backspace once and is refused, as before; it then starts a new line and types `call dad`, and the mistyped line
+  stays where it fell. That is D-141's move and D-142's sentence, shown without a word of explanation. The pauses
+  before the fourth and the fifth line are longer than the ones inside the list. Typing ends at 13.5 s; the
+  silence, the 3-2-1, the wipe and the stopped screen follow as they did.
+- The last sentence is broken in two, and that is the one thing here the captain was not shown. As one line it is
+  41 characters, which is two rows on a phone, and the preview then holds its writing line 3% of the sheet away
+  from where the room holds its own (`qa/phase4.spec.mjs` measures both; the previous script kept its closing
+  line short and never met this). The words and their order are unchanged; the break is the kind D-141 describes.
+  The alternatives were to shorten the sentence, or to rebuild the preview so a wrapped line is anchored by its
+  last row as the room's is.
+- Not changed: the preview is still the room: centred, two dimmed lines of history, no caret, no prompt (D-064,
+  D-092). The room, the Mac app and the Windows app have no demo and do not change.
+- Tests: `session.test.mjs` (the refusal is followed by a new line, the mistyped line stays, the next line writes
+  it again; this failed against the old script) and `qa/phase4.spec.mjs` (the mistyped line is one line up while the
+  word is typed again; the end state is read from the last lines of the script instead of fixed positions).
+  `qa/sound.spec.mjs` counted the keys of the old script as a literal (more than 100 of its 115); it now reads the
+  count from the script and allows the same 14 to be dropped by the stepped clock.
+- Supersedes: the demo text of 2026-11-30 (option 1 in its short form: `staring at this blank page for an hour.`
+  and the three lines after it), in which the typist carried on along the same line after the refusal.
+

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { TIMELINE } from '../demo-timeline.mjs';
 
 // The landing demo's sound (Nib set): off until a click, quiet by default, silent in reduced motion, silent in the room.
 // Web Audio is observed from outside by wrapping the browser's own start() and setTargetAtTime() before the page loads.
@@ -46,11 +47,12 @@ test('a click turns sound on at the auditioned level, and the demo loop is heard
   await expect(volume(page)).toBeVisible();
   await expect(volume(page)).toHaveValue('40');
   expect((await page.evaluate(() => window.__audio.targets)).at(-1)).toBeCloseTo(0.16, 5);   // slider 40 = gain 0.16 = -15.9 dB
-  await page.clock.runFor(24000);                                                             // one demo loop is 23.0 s
+  await page.clock.runFor(24000);                                                             // one demo loop is 23.7 s
   const starts = await heard(page);
+  const keys = TIMELINE.events.filter(event => event.kind === 'type' || event.kind === 'line').length;
   expect(starts.filter(ms => ms === 1000)).toHaveLength(1);                                   // the wipe
   expect(starts.filter(ms => ms === 90)).toHaveLength(3);                                     // 3, 2, 1
-  expect(starts.filter(ms => ms === 150).length).toBeGreaterThan(100);                        // the 115 typed keys
+  expect(starts.filter(ms => ms === 150).length).toBeGreaterThan(keys - 15);                  // the typed keys of the script; the stepped clock may drop up to 14, as before
 });
 
 test('the volume slider sets the gain by the quadratic law, and Off silences the demo', async ({ page }) => {

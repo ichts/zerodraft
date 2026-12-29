@@ -1,17 +1,22 @@
 // Deterministic human-rhythm typing script for the landing demo.
 // Seeded LCG, no DOM and no randomness at read time: demo.js replays the
 // events, and the qa specs import the same module to seek exact fake-clock
-// times. The text is option 1 the captain picked on 2026-11-30, in its short form (the blank page
-// and the urge to fix as you go). The typist makes a real typo ("teh"), tries
-// Backspace once - the "deny" event: nothing is deleted, the sheet shakes and
-// a red hairline flashes - then carries on forward with the typo still on the
-// page, and stops mid-sentence so the silence warning plays.
+// times. The text is the captain's of 2026-12-29 (D-143): two to-dos, then
+// what the second one was hiding. The typist mistypes "dad", tries Backspace
+// once - the "deny" event: nothing is deleted, the sheet shakes and a red
+// hairline flashes - and answers it the way the room teaches (D-142): a new
+// line, the word again, the mistyped line left where it fell. The pauses
+// grow as the lines stop being a list. The last sentence breaks in two, the
+// way a thought does on this sheet, so its closing line stays one row on a
+// phone and the silence warning plays under it.
 // Every event only ever appends: the demo is forward-only like the room.
 export var LINES = [
-  "staring at this blank page for an hour.",
-  "every sentence sounds wrong.",
-  "if i stop to fix teh the line",
-  "i will never"
+  "buy milk",
+  "call dda",
+  "call dad",
+  "i keep putting that one off",
+  "i think i'm waiting for him",
+  "to call first"
 ];
 
 export function buildTimeline() {
@@ -36,14 +41,17 @@ export function buildTimeline() {
   type(LINES[0]);
   newline(650);
   type(LINES[1]);
-  newline(650);
-  type("if i stop to fix teh");
   beat(380, 80); // notice the typo
   push("deny"); // tries Backspace: blocked, nothing changes
-  beat(900, 100); // the refusal holds, then on
-  type(" the line");
-  newline(650);
+  beat(900, 100); // the refusal holds
+  newline(250); // then a new line, not a repair
+  type(LINES[2]);
+  newline(1300); // the list is done; what comes next takes longer
   type(LINES[3]);
+  newline(1700);
+  type(LINES[4]);
+  newline(500);
+  type(LINES[5]);
   return { events: events, typeEnd: t };
 }
 

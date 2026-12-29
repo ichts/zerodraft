@@ -1223,7 +1223,7 @@ test('demo is forward-only: every event appends, Backspace is tried once and blo
   const denies = events.filter(event => event.kind === 'deny');
   expect(denies).toHaveLength(1);
   const deny = denies[0];
-  expect(deny.cur).toBe('if i stop to fix teh');
+  expect(deny.cur).toBe('call dda');
   expect(TIMELINE.typeEnd).toBeLessThan(15000);
   test.skip(info.project.use.reducedMotion === 'reduce', 'reduced motion renders the static draft');
   expect(await page.locator('#deny-key').count(), 'the demo carries no keycap affordance').toBe(0);
@@ -1271,9 +1271,15 @@ test('demo is forward-only: every event appends, Backspace is tried once and blo
   await capture(page, info, 'demo-deny');
   await seek(deny.t + 700);
   await expect(page.locator('#cur')).toHaveText(deny.cur);
+  // The refusal is answered by a new line (D-143): the mistyped line stays, one line up, and the word is typed again under it.
+  const moveOn = events[events.indexOf(deny) + 1], retyped = events[events.indexOf(deny) + 2];
+  expect(moveOn.kind).toBe('line');
+  await seek(retyped.t + 10);
+  await expect(page.locator('#prev-0')).toHaveText(deny.cur);
+  await expect(page.locator('#cur')).toHaveText(retyped.cur);
   await seek(TIMELINE.typeEnd + 100);
-  await expect(page.locator('#prev-0')).toHaveText('if i stop to fix teh the line');
-  await expect(page.locator('#prev-1')).toHaveText(LINES[1]);
+  await expect(page.locator('#prev-0')).toHaveText(LINES.at(-2));
+  await expect(page.locator('#prev-1')).toHaveText(LINES.at(-3));
   await expect(page.locator('#count')).toHaveText(typed(wordCount(LINES.join(' '))));
 });
 
@@ -1283,8 +1289,8 @@ test('demo loop: warning group, cut, and the failure screen in the status slot',
   let at = 0;
   const seek = async ms => { await page.clock.fastForward(ms - at); at = ms; };
   if (info.project.use.reducedMotion !== 'reduce') await seek(typeEnd + 250);
-  await expect(page.locator('#prev-0')).toHaveText(LINES[2]);
-  await expect(page.locator('#cur')).toHaveText(LINES[3]);
+  await expect(page.locator('#prev-0')).toHaveText(LINES.at(-2));
+  await expect(page.locator('#cur')).toHaveText(LINES.at(-1));
   // The demo's history is the room's: the theme's first history step one line up, the second two lines up
   // (D-092 targets, D-130 values: .26 and .084 light, .172 and .061 dark, exempt from 7:1).
   const ladder = await page.evaluate(() => {
@@ -1307,7 +1313,7 @@ test('demo loop: warning group, cut, and the failure screen in the status slot',
   if (info.project.use.reducedMotion === 'reduce') {
     await page.clock.fastForward(30000);
     await expect(page.locator('#clock')).toHaveText('1:00');
-    await expect(page.locator('#cur')).toHaveText(LINES[3]);
+    await expect(page.locator('#cur')).toHaveText(LINES.at(-1));
     return;
   }
   for (const [offset, numeral] of [[150, '3'], [1150, '2'], [2150, '1']]) {

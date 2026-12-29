@@ -874,7 +874,7 @@ struct RoomTests {
 
     // MARK: - The first refused delete says the rule once, under the line (D-100, moving D-077's notice)
 
-    private static let refusalText = "You can only add the next word."
+    private static let refusalText = "No deleting. Start a new line."
 
     @Test func firstRefusedDeleteSaysTheRuleOnceCentredUnderTheLine() async throws {
         let fixture = try roomFixture()

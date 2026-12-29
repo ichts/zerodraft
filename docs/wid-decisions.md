@@ -3065,3 +3065,25 @@ first-screen position, the ink, the underline and the absence of a pill all stay
 - Closes: the 2026-12-29 proposals to left-align the room and the demo (the page-typography study F13, the
   first-screen study G09, and the left-aligned demos in the first-screen previews). Nothing shipped is superseded.
 
+## D-142: the first refused delete says what to do instead: start a new line
+
+- Date: 2026-12-29. Captain, after D-141: a mistake is answered by a new line, and nothing in the product said so.
+  Asked whether the refusal should teach it at the moment it happens: "2 可以".
+- Decision: the one sentence the first refused delete of a session shows and announces is
+  `No deleting. Start a new line.` on web, Mac and Windows. It replaces `You can only add the next word.`, which
+  named the rule and left the writer with nowhere to go. No key is named, so the same words hold for Return on a
+  Mac, Enter on Windows and the new-line key of a touch keyboard, and the three surfaces keep one string. The
+  place, role, size, hold, fade, once-per-session rule and the announcement are D-100's and do not change.
+- Surfaces: `writeitdown/room.js` (`REFUSAL`), `SessionViewController.refusalNoticeText`, and
+  `apps/windows/tokens/tokens_gen.go`, regenerated from the Mac source. The Mac and Windows apps carry it from
+  their next release; no release is cut for this.
+- Tests: `qa/history-fade.spec.mjs` and `RoomTests.firstRefusedDeleteSaysTheRuleOnceCentredUnderTheLine` expect
+  the new sentence, and each was run first against the old source, where it failed. The Windows room reads the
+  generated string, and `scripts/check_tokens.sh` keeps that copy equal to the Mac's.
+- Evidence: `qa/history-fade.spec.mjs` passed in all eight web projects (both themes, both widths, both motion
+  settings) and its `refusal-first.png` shows the new sentence under the line in each.
+- Evidence gap: the named `refusal` captures of Q-34 and of behaviour case 70, web and Mac, were taken before this
+  and show the earlier sentence. A Mac real-window capture with the new one is pending independent acceptance. The
+  Windows room was built and tested on the build machine only; it was not run on a Windows PC for this change.
+- Supersedes: the sentence of D-100, and of D-077 before it. Their placement and behaviour stand.
+

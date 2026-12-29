@@ -98,7 +98,7 @@ const (
 	StrExitLink              = "Esc to exit"
 	StrKeptHeading           = "You wrote it down."
 	StrKeptCaption           = "Nothing here is saved. Copy it before you leave."
-	StrRefusalNotice         = "You can only add the next word."
+	StrRefusalNotice         = "No deleting. Start a new line."
 	StrCopyText              = "Copy text"
 	StrKeptBeginAgain        = "Begin again"
 	StrCopied                = "Copied"

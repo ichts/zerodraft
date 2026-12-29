@@ -276,6 +276,9 @@ PRD 是船长在 wid 群的三条裁定：
 
 - [x] 82. 文档：`VISION.md` 新增「一行一句」一节，并在「对齐与抵制」里加两条；`docs/wid-decisions.md` 记 D-141（写作态居中分行、换行即放下、保留页左对齐；关闭 2026-12-29 的房间左对齐提案）。
   - 审查（agy gemini-4-neon-high）：Q82-r1 打回 4 点（D-141 引用了还没写的 D-142 并加了船长没说的条件；把只在网页落地的左对齐保留页写成三端现状；一条抵制规则缺「写作中」限定；工作区说明漏 D-143）。r2 打回：其中两处我声称已改但替换脚本中途失败没写进文件，没核对就送审。按规则先问顾问 (b)（Q82-b：过，没有同类问题），补上后 r3 通过。
-- [ ] 83. 拒删提示教换行，三端一次提交：网页 `room.js` 与 `qa/history-fade.spec.mjs`；Mac `SessionViewController.refusalNoticeText` 与 `RoomTests`；Windows 重跑 `gen_tokens.py` 写回 `tokens/tokens_gen.go`。文档同步：D-142、`docs/ui-quality.md` Q-34、`docs/wid-mac-behavior.md` 第 70 条、`apps/windows/SYNC.md` 第 69 条、`writeitdown/AGENTS.md`。验证：`cd writeitdown && npm test`、`swift build`、`swift test`、`check_tokens.sh`、`go test ./...`、`GOOS=windows go build ./...`。旧句的断言改成新句，属需求变更，送审单独点名。
+- [x] 83. 拒删提示教换行，三端一次提交：网页 `room.js` 与 `qa/history-fade.spec.mjs`；Mac `SessionViewController.refusalNoticeText` 与 `RoomTests`；Windows 重跑 `gen_tokens.py` 写回 `tokens/tokens_gen.go`。文档同步：D-142、`docs/ui-quality.md` Q-34、`docs/wid-mac-behavior.md` 第 70 条、`apps/windows/SYNC.md` 第 69 条、`writeitdown/AGENTS.md`。验证：`cd writeitdown && npm test`、`swift build`、`swift test`、`check_tokens.sh`、`go test ./...`、`GOOS=windows go build ./...`。旧句的断言改成新句，属需求变更，送审单独点名。
+  - D-142。先红后绿：网页 `history-fade.spec` 在旧源码上 2 条失败，改后 18 条全过；Mac `RoomTests.firstRefusedDeleteSaysTheRuleOnceCentredUnderTheLine` 在旧源码上失败，改后通过。全套：`npm test` 370 通过；`history-fade.spec` 全矩阵 8 个项目 72 通过；`swift build` 通过，`swift test` 407 通过；Windows `check_tokens.sh`、`go test ./...`、`GOOS=windows go build ./...` 都通过（字体派生检查需要 fonttools，装在已忽略的 `.venv-fonts/`）。
+  - 待验：Mac 真窗口截图（行为契约第 70 条）和 Windows 真机都没跑，文档里已写明。
+  - 审查（agy gemini-4-neon-high）：Q83-r1 打回 2 点，都是证据记录不实（Q-34 和 D-142 没注明那批拒删截图拍于改句之前、Windows 没在 PC 上跑）。补跑全矩阵并改文档后 r2 通过。
 - [ ] 84. 演示演一次换行（只有网页）：`demo-timeline.mjs` 换成 Q-A2 的五行和 Q-A3 的节奏；`session.test.mjs`、`qa/phase4.spec.mjs` 里绑定旧文案和四行下标的断言同步；`index.html` 演示的读屏说明、`writeitdown/AGENTS.md`、`README.md` 同步；D-143。验证：`node --test`、`npm test`，再跑 `test:full` 里和演示、房间有关的 spec（手机宽度是重点）。
 - [ ] 85. 终审与交付：advisor (d)、codex 终审；核对表。

@@ -12,7 +12,7 @@ import { test, expect } from '@playwright/test';
 
 const TONES = { light: '#fcfcfa', dark: '#1c1c1a' };
 const QUIET = { light: '#4b4943', dark: '#bdbbb3' };
-const REFUSAL = 'You can only add the next word.';
+const REFUSAL = 'No deleting. Start a new line.';
 
 const rgb = value => String(value).match(/[\d.]+/g).slice(0, 3).map(Number);
 const lum = ([r, g, b]) => [r, g, b].map(v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; })

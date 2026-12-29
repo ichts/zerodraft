@@ -138,9 +138,9 @@ final class SessionViewController: NSViewController, NSTextViewDelegate {
     private static let exitHintText = "Press Esc again to leave and delete the draft."
     /// Nothing to lose (no words yet, or the draft already wiped): the second act still guards a slip, the words say only that (D-136).
     private static let exitHintNothingText = "Press Esc again to leave."
-    /// The first refused delete of a session says the rule once, centred just under the line being written, for two
-    /// seconds (D-100 moves D-077's notice out of the footer). Later refusals only shake.
-    private static let refusalNoticeText = "You can only add the next word."
+    /// The first refused delete of a session says what to do instead once, centred just under the line being written, for two
+    /// seconds (D-100 for the place, D-142 for the sentence). Later refusals only shake.
+    private static let refusalNoticeText = "No deleting. Start a new line."
     static let refusalNoticeDuration: TimeInterval = 2
     /// The note's baseline sits this far under the live line's baseline, the same on the web and Windows rooms.
     static let refusalNoticeBelow: CGFloat = 34

@@ -31,9 +31,9 @@ const DISCARD_HINT = {
   touch: 'Tap Begin again once more to discard without copying.'
 };
 const WARNING = 'Keep typing or the draft is deleted.';
-// The first refused delete of a session names the rule once, centred just under the line being written,
-// for two seconds (D-100 moves D-077's notice out of the footer); later refusals only shake.
-const REFUSAL = 'You can only add the next word.';
+// The first refused delete of a session says what to do instead once, centred just under the line being written,
+// for two seconds (D-100 for the place, D-142 for the sentence); later refusals only shake.
+const REFUSAL = 'No deleting. Start a new line.';
 const REFUSAL_MS = 2000;
 // The note's baseline sits this far under the live line's baseline, the same on the Mac and Windows rooms.
 const REFUSAL_BELOW = 34;

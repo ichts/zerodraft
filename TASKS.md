@@ -286,4 +286,8 @@ PRD 是船长在 wid 群的三条裁定：
   - 断言变更三处，都因脚本更换：`session.test.mjs` 的「同一行续打」换成「换行、原样留下、重打」；`phase4.spec` 的字面量和四行下标改为读脚本末尾几行，并新增换行后的断言；`sound.spec` 的按键数从字面量 100 改为按脚本计算，容差不变。
   - 第一次用「末句不拆行」的脚本跑时 13 条失败，其中 4 条是手机上位置对不上（Q-A6 的由来），8 条是 `sound.spec` 的按键数字面量，1 条是 `door-grow.spec:46` 的计时断言（100.76 ms，上限 100 ms，重跑通过，记为 Pre-existing：这条对机器负载敏感）。那次的原始日志被重跑覆盖，没留下。
   - 审查（agy gemini-4-neon-high）：Q84-r1 通过，三处断言变更逐条认可，没有放水。
-- [ ] 85. 终审与交付：advisor (d)、codex 终审；核对表。
+- [x] 85. 终审与交付：advisor (d)、codex 终审；核对表。
+  - 顾问 (d)（agy gemini-4-carbon-high，Q-d）：有风险。三条裁定都已落实。采纳三点：`VISION.md` 里「淡出按换行算，不按折行算」是把船长暂缓的问题写成了政策，已删掉这句；D-142 没注明新句子是我自拟的、船长没逐字看过，`demo-timeline.mjs` 的注释也把文字都说成船长的，已改注释并在决策日志末尾追加当日记录；末句拆行后，演示停住时墨色的只有 `to call first`、`call dad` 已不在淡影里，这一点船长没看过，交付时单列。
+  - codex 终审（Q-codex）：打回 1 点，测试没有验证换行后重打的是正确的词（把 `call dad` 换成 `call dog` 仍然通过）。已在 `session.test.mjs` 和 `phase4.spec.mjs` 点名两行；用 `call dog` 证明新断言会失败，改回后通过。
+  - 终审后的修正：`npm run test:full` 全矩阵 1444 通过、0 失败；`verify-writing-deadlines` 通过。审查 Q85-r1 通过。
+  - 没做的，交付时单列：三端都没上线、没发版；Mac 真窗口截图和 Windows 真机没跑；Windows 商店待提审的包还是旧句子；仓库根目录的 `npm test` 和本地 journey 没跑（没改根页面）；CI 现在只能手动触发，没有跑。

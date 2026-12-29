@@ -1,8 +1,9 @@
 // Deterministic human-rhythm typing script for the landing demo.
 // Seeded LCG, no DOM and no randomness at read time: demo.js replays the
 // events, and the qa specs import the same module to seek exact fake-clock
-// times. The text is the captain's of 2026-12-29 (D-143): two to-dos, then
-// what the second one was hiding. The typist mistypes "dad", tries Backspace
+// times. The lines are D-143's: the four Astra wrote and the captain approved
+// on 2026-12-29, two to-dos and what the second one was hiding, with one
+// mistyped word added. The typist mistypes "dad", tries Backspace
 // once - the "deny" event: nothing is deleted, the sheet shakes and a red
 // hairline flashes - and answers it the way the room teaches (D-142): a new
 // line, the word again, the mistyped line left where it fell. The pauses

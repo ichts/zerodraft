@@ -1277,6 +1277,9 @@ test('demo is forward-only: every event appends, Backspace is tried once and blo
   await seek(retyped.t + 10);
   await expect(page.locator('#prev-0')).toHaveText(deny.cur);
   await expect(page.locator('#cur')).toHaveText(retyped.cur);
+  await seek(events.findLast(event => event.dn === retyped.dn).t + 10);
+  await expect(page.locator('#prev-0')).toHaveText('call dda');
+  await expect(page.locator('#cur')).toHaveText('call dad');
   await seek(TIMELINE.typeEnd + 100);
   await expect(page.locator('#prev-0')).toHaveText(LINES.at(-2));
   await expect(page.locator('#prev-1')).toHaveText(LINES.at(-3));

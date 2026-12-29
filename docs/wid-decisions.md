@@ -3114,3 +3114,18 @@ first-screen position, the ink, the underline and the absence of a pill all stay
 - Supersedes: the demo text of 2026-11-30 (option 1 in its short form: `staring at this blank page for an hour.`
   and the three lines after it), in which the typist carried on along the same line after the refusal.
 
+### D-141, D-142 and D-143, a record added the same day (the decisions stand)
+
+- D-141 and `VISION.md`: the sentence that the history dims by new line and not by wrapped row was taken out of
+  `VISION.md` after the final review. The captain deferred that question; it is a fact about the code today
+  (D-088) and must not read as a policy that a later change would break.
+- D-142: the captain approved teaching the new line at the refusal and was shown a different example sentence,
+  `Can't delete. Press Return and keep going.`. The shipped words, `No deleting. Start a new line.`, are the
+  implementer's and have not been read by the captain. They name no key so that one string serves the three
+  surfaces and a touch keyboard. The landing demo does not show the sentence; it shows the move.
+- D-143: with the last sentence in two lines, the screen the preview stops on shows `to call first` in ink, the
+  first half of the sentence at the first history step, and `i keep putting that one off` at the second; the
+  retyped `call dad` has already left the two-line history by then. The captain has not seen this either.
+- Tests, after the final review: `session.test.mjs` and `qa/phase4.spec.mjs` now name the mistyped line and the
+  corrected one. Before, a script that retyped a different word still passed.
+

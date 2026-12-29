@@ -138,7 +138,8 @@ test('demo is forward-only: the mistyped line stays, Backspace is tried once and
   assert.ok(after.t - deny.t >= 900, 'the refusal holds before typing goes on');
   assert.equal(after.kind, 'line', 'the refusal is answered by a new line');
   assert.equal(LINES[deny.dn], deny.cur, 'the mistyped line stays in the draft as it was');
-  assert.notEqual(LINES[deny.dn + 1], deny.cur, 'and the next line writes it again');
+  assert.equal(LINES[deny.dn], 'call dda', 'the mistyped line');
+  assert.equal(LINES[deny.dn + 1], 'call dad', 'and the next line writes the word again, correctly');
 });
 
 test('clock and word labels', () => {

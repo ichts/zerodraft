@@ -253,3 +253,29 @@ PRD 是看板 #266 的卡片正文（5 块改动加交付门禁）。不部署�
 - [ ] 79. 微排版：`.key/.kbd` 用 `--mono`；`.doc code` .88em；`.faq p` 回 `--t-body`；Pricing `.facts` 减重；核心页面（首页、mac、buy、download、问答页）「数字 + 单位」补 `&nbsp;`。
 - [ ] 80. 文档与门禁：`docs/wid-decisions.md` 新条目、`docs/ui-quality.md`、`writeitdown/AGENTS.md`、设计板 `canvas.json` 同步；journey 断言同步；全仓 diff 无 em dash / en dash；`npm test`、`test:full`、`release-check --download`、journey 本地跑通。
 - [ ] 81. 终审与交付：advisor (d) 终审、codex 终审；`1440 / 390 x 浅 / 深` 实拍验收 Artifact。
+
+### Q. 写作室的机制写明白：一行一句、换行放下；拒删时教换行，演示演一次（船长 2026-12-29 群内「1 可以 2 可以 3 按你推荐」）
+
+PRD 是船长在 wid 群的三条裁定：
+1. 房间保持居中分行，保留页左对齐，把这套机制写进 `VISION.md`。船长原话：「之所以居中并且像写诗一样换行，就是模拟我把脑子倾倒出来的感觉；因为不能删除，所以打错了就直接回车换行继续打；zen 模式默认，因为不想上一行影响我下一行。」
+2. 第一次按退格被拒时，提示教换行；首页演示演一次「打错、被拒、换行、重打」。
+3. 不按回车的人不淡出这件事，先不动机制。
+
+不部署、不发版：本节不跑 `fm-site-deploy.sh`，不打 Mac / Windows 包。三端改的是同一句共用文案，各端随自己的下一次发布上线。
+
+开工前的工作区：`main` 上有看板 #266（已取消）第 79 条的未提交改动 10 个文件。为了在干净的树上验证本节，已 `git stash` 保存，标题是 `P-79 WIP of cancelled board #266 ...`。没有丢弃。它起草过一条未提交的 `D-141`（微排版）；本节占用 D-141、D-142 和 D-143，那份草稿若要恢复需要改号。
+
+假设（查不到原话，取推荐项）：
+- Q-A1 拒删提示的新文案：`No deleting. Start a new line.`。不写键名，Mac 的 Return、Windows 的 Enter、手机的换行键都成立，三端一句话；现有产品文案里没有撇号，这句也不引入。备选：`You can't delete. Press Return and keep going.`（要按平台分键名）。
+- Q-A2 演示五行：`buy milk` / `call dda` / `call dad` / `i keep putting that one off` / `i think i'm waiting for him to call first`。在 `call dda` 末尾按退格被拒，停一拍，换行，重打 `call dad`。前四行是 Astra 的四行叙事加一次打错（群内已向船长说明并获准）。演示照房间的规则只留两行淡影，不画光标，都不变。
+- Q-A3 演示节奏：待办之间的换行停顿照旧（650 ms 档），进到 `i keep putting...` 和最后一句之前停得更久，因为那是在想。打完的时刻仍落在 `session.test.mjs` 原有的 12 到 17 秒区间和 `phase4.spec` 的 15 秒上限内，这两条断言不改。
+- Q-A4 Mac 真窗口 QA：这次只换一个字符串常量，位置、时长、次数都不动。跑 `swift test`；真窗口脚本若不断言这句话，就把这一格记为「待独立验收」，不谎称已验。
+- Q-A5 Windows：字符串从 Mac 源码生成（`scripts/gen_tokens.py`），跑 `check_tokens.sh`、`go test ./...`、`GOOS=windows go build ./...`；vivobook 真机不跑，记为待验。
+
+顾问 (a)（agy gemini-4-carbon-high，Q-a-r1）：有风险。采纳三点：Mac 改句和 Windows 重新生成必须在同一次提交里，否则 `check_tokens.sh` 的漂移检查会挂，所以拒删提示三端并成一条；跨端文档（Q-34、行为契约第 70 条、SYNC 第 69 条）跟着这句话走，不留在别的条目里；演示末行 41 个字符在手机上会折成两行，`phase4.spec` 里还有按四行下标写死的断言（`LINES[2]`、`LINES[3]`），改成五行时要一并改，并且打完的时刻要落在 12 到 15 秒之间（上限是 15 秒，不是 17 秒）。另记：行为契约第 70 条还绑着两张含旧句的实拍截图 `mac-light-refusal.png`、`mac-dark-refusal.png`。
+
+- [x] 82. 文档：`VISION.md` 新增「一行一句」一节，并在「对齐与抵制」里加两条；`docs/wid-decisions.md` 记 D-141（写作态居中分行、换行即放下、保留页左对齐；关闭 2026-12-29 的房间左对齐提案）。
+  - 审查（agy gemini-4-neon-high）：Q82-r1 打回 4 点（D-141 引用了还没写的 D-142 并加了船长没说的条件；把只在网页落地的左对齐保留页写成三端现状；一条抵制规则缺「写作中」限定；工作区说明漏 D-143）。r2 打回：其中两处我声称已改但替换脚本中途失败没写进文件，没核对就送审。按规则先问顾问 (b)（Q82-b：过，没有同类问题），补上后 r3 通过。
+- [ ] 83. 拒删提示教换行，三端一次提交：网页 `room.js` 与 `qa/history-fade.spec.mjs`；Mac `SessionViewController.refusalNoticeText` 与 `RoomTests`；Windows 重跑 `gen_tokens.py` 写回 `tokens/tokens_gen.go`。文档同步：D-142、`docs/ui-quality.md` Q-34、`docs/wid-mac-behavior.md` 第 70 条、`apps/windows/SYNC.md` 第 69 条、`writeitdown/AGENTS.md`。验证：`cd writeitdown && npm test`、`swift build`、`swift test`、`check_tokens.sh`、`go test ./...`、`GOOS=windows go build ./...`。旧句的断言改成新句，属需求变更，送审单独点名。
+- [ ] 84. 演示演一次换行（只有网页）：`demo-timeline.mjs` 换成 Q-A2 的五行和 Q-A3 的节奏；`session.test.mjs`、`qa/phase4.spec.mjs` 里绑定旧文案和四行下标的断言同步；`index.html` 演示的读屏说明、`writeitdown/AGENTS.md`、`README.md` 同步；D-143。验证：`node --test`、`npm test`，再跑 `test:full` 里和演示、房间有关的 spec（手机宽度是重点）。
+- [ ] 85. 终审与交付：advisor (d)、codex 终审；核对表。

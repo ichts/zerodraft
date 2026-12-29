@@ -3045,3 +3045,23 @@ first-screen position, the ink, the underline and the absence of a pill all stay
 - Tests: `qa/seo.spec.mjs` "answer pages set every FAQ question at one level and size" (no skipped level, every FAQ
   question an h3 of one size, the region's name, the 8 px, the opening gap) and the existing FAQ-equals-schema test.
 - Supersedes: the first-question `<h2>` FAQ layout on the five answer-first pages, the `.doc h2` 12 px bottom margin.
+
+## D-141: writing is one centred line per thought, a new line lets it go, and the kept draft is a page
+
+- Date: 2026-12-29. Captain, in the wid group, on the proposals of that day to left-align the room (translated): "I centred it,
+  with line breaks like a poem, to simulate pouring my head out; because nothing can be deleted, a mistake is
+  answered by Return and the next line; and zen is the default because I do not want the last line to influence the
+  next." Asked whether the room stays centred with the kept page left-aligned: "1 可以".
+- Decision: the three are one mechanism and it is the product's, not a layout accident. While writing, the sheet
+  holds one thought per line, centred, each line its own object rather than a row of a column. A line that went
+  wrong is not repaired: the writer starts a new line. A new line is the letting go, so the history steps down per
+  line ended by Return (D-088, D-092) and a line two back is nearly gone. The kept draft is the one place the
+  writing is set as a page, left-aligned, because only there is it meant to be read. That page exists on the web
+  (D-138); the Mac and Windows kept screens have not taken it yet, and `VISION.md` says so. `VISION.md` now says
+  this in its own section, and names two refusals: a change that sets the writing sheet as a column of prose, and
+  a change that keeps the written lines in view while the writer is still writing.
+- Not changed: a long line that wraps without a Return keeps all its rows at full ink (D-088's unit). Asked
+  whether such a line should dim as well, the captain chose not to change the mechanism now.
+- Closes: the 2026-12-29 proposals to left-align the room and the demo (the page-typography study F13, the
+  first-screen study G09, and the left-aligned demos in the first-screen previews). Nothing shipped is superseded.
+

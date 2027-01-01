@@ -1,0 +1,7 @@
+1356 apps/macos/FirstLine/Sources/FirstLine/Session/SessionViewController.swift
+1204 apps/macos/FirstLine/Tests/FirstLineTests/EditorFocusTests.swift
+1240 apps/macos/FirstLine/Tests/FirstLineTests/RoomTests.swift
+1031 apps/macos/FirstLine/Tests/FirstLineTests/RoundThreeTests.swift
+1174 apps/macos/FirstLine/scripts/test-vm-rig.py
+1021 datastar-inspector.js
+1349 writeitdown/qa/phase4.spec.mjs

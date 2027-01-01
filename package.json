@@ -2,7 +2,7 @@
   "name": "zerodraft",
   "private": true,
   "scripts": {
-    "test": "playwright test",
+    "test": "sh scripts/file-size.sh && playwright test",
     "core-tasks": "node scripts/core-tasks/measure-web.mjs",
     "core-tasks:test": "node --test scripts/core-tasks/metrics.test.mjs"
   },
